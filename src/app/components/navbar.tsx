@@ -6,6 +6,12 @@ import { kategori as KategoriType, berita as BeritaType } from "../types";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { formatDate } from "../utils/dateFormatter";
+import {
+  newsCategoryHref,
+  newsHref,
+  newsHomeHref,
+  newsSearchHref,
+} from "../utils/newsUrl";
 
 interface NavbarProps {
   lang?: "id" | "en";
@@ -198,16 +204,8 @@ const Navbar = ({
     setMegaMenuNews([]);
   };
 
-  const langPrefix = activeLang === "id" ? "" : `/${activeLang}`;
-
   const handleLanguageChange = (newLang: "id" | "en") => {
-    const newPrefix = newLang === "id" ? "" : `/${newLang}`;
-    if (pathname.startsWith(`/${activeLang}/berita`)) {
-      const newPathname = pathname.replace(`/${activeLang}/`, `${newPrefix}/`);
-      window.location.href = newPathname;
-    } else {
-      window.location.href = `${newPrefix}/berita`;
-    }
+    window.location.href = newsHomeHref(newLang);
   };
 
   return (
@@ -235,7 +233,7 @@ const Navbar = ({
             <nav className="primary-menu style-6">
               <ul className="menu-container">
                 <li className="menu-item menu-color-home">
-                  <a className="menu-link" href={`${langPrefix}/berita`}>
+                  <a className="menu-link" href={newsHomeHref(activeLang)}>
                     <div>Beranda</div>
                   </a>
                 </li>
@@ -243,7 +241,7 @@ const Navbar = ({
                   <li key={idx} className="menu-item menu-color-home">
                     <a
                       className="menu-link"
-                      href={`${langPrefix}/berita/${item.id_kategori}`}
+                      href={newsCategoryHref(item.id_kategori, activeLang)}
                     >
                       <div>{item.nama}</div>
                     </a>
@@ -295,7 +293,7 @@ const Navbar = ({
                                       item.id_kategori
                                     )
                                   }
-                                  href={`${langPrefix}/berita/${item.id_kategori}`}
+                                  href={newsCategoryHref(item.id_kategori, activeLang)}
                                 >
                                   {item.nama}
                                 </a>
@@ -321,7 +319,7 @@ const Navbar = ({
                                       <div className="entry">
                                         <div className="entry-image mb-3">
                                           <a
-                                            href={`${langPrefix}/berita/show/${item.slug || item.id}`}
+                                            href={newsHref(item, activeLang)}
                                           >
                                             <Image
                                               src={item.cover}
@@ -333,7 +331,7 @@ const Navbar = ({
                                           </a>
                                           <div className="entry-categories">
                                             <a
-                                              href={`${langPrefix}/berita/${item.kategori?.id_kategori}`}
+                                              href={newsCategoryHref(item.kategori?.id_kategori, activeLang)}
                                               className="bg-lifestyle"
                                             >
                                               {item.kategori?.nama}
@@ -343,7 +341,7 @@ const Navbar = ({
                                         <div className="entry-title title-xs nott">
                                           <h3 className="mb-1">
                                             <a
-                                              href={`${langPrefix}/berita/show/${item.slug || item.id}`}
+                                              href={newsHref(item, activeLang)}
                                             >
                                               {item.judul}
                                             </a>
@@ -425,8 +423,7 @@ const Navbar = ({
                 const formData = new FormData(e.currentTarget);
                 const query = formData.get("search") as string;
                 if (query && query.trim()) {
-                  const langPrefix = activeLang === "id" ? "" : `/${activeLang}`;
-                  window.location.href = `${langPrefix}/berita/search?search=${encodeURIComponent(query.trim())}`;
+                  window.location.href = newsSearchHref(query.trim(), activeLang);
                   if (typeof window !== "undefined" && window.jQuery) {
                     window.jQuery("body").removeClass("top-search-open");
                   }

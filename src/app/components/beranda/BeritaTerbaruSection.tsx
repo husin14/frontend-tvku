@@ -4,6 +4,7 @@ import { berita, jadwalAcara } from "../../types";
 import Image from "next/image";
 import { formatDate } from "@/app/utils/dateFormatter";
 import { Locale } from "@/app/dictionaries";
+import { newsHref, newsHomeHref } from "@/app/utils/newsUrl";
 
 declare global {
   interface Window {
@@ -31,7 +32,6 @@ export const BeritaTerbaruSection: React.FC<BeritaTerbaruSectionProps> = ({
   onair,
   activelang: lang,
 }) => {
-  const langPrefix = lang === "id" ? "" : `/${lang}`;
   const sliderRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -65,7 +65,7 @@ export const BeritaTerbaruSection: React.FC<BeritaTerbaruSectionProps> = ({
                 <div className="slider-wrap">
                   {Berita.map((item) => (
                     <div className="slide" data-thumb={item.cover} key={item.id}>
-                      <a href={`${langPrefix}/berita/show/${item.slug || item.id}`}>
+                      <a href={newsHref(item, lang)}>
                         <img src={item.cover} alt={item.judul}></img>
                         <div className="bg-overlay">
                           <div className="bg-overlay-content text-overlay-mask desc-sm dark desc-sm align-items-end justify-content-start p-4">
@@ -92,7 +92,7 @@ export const BeritaTerbaruSection: React.FC<BeritaTerbaruSectionProps> = ({
                       <div className="entry col-12 entry-siar" key={idx}>
                         <div className="entry-title">
                           <h4>
-                            <a href={`${langPrefix}/berita/show/${item.slug || item.id}`}>
+                            <a href={newsHref(item, lang)}>
                               {item.judul}
                             </a>
                           </h4>
@@ -113,7 +113,7 @@ export const BeritaTerbaruSection: React.FC<BeritaTerbaruSectionProps> = ({
                   <div className="entry col-12 entry-siar">
                     <div className="entry-title">
                       <a
-                        href={`${langPrefix}/berita`}
+                        href={newsHomeHref(lang)}
                         style={{ color: "black" }}
                       >
                         <div

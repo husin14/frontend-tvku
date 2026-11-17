@@ -8,6 +8,7 @@ import TvkuWhite from "../../../../public/beranda_assets/images/tvkuwhite2x.png"
 import { ChevronDown } from "lucide-react";
 import enDictionary from "../../../../public/dictionaries/en.json";
 import idDictionary from "../../../../public/dictionaries/id.json";
+import { newsHomeHref } from "../../utils/newsUrl";
 
 declare global {
   interface Window {
@@ -150,7 +151,7 @@ export default function Navbar({
                   </a>
                 </li>
                 <li className="menu-item">
-                  <a className="menu-link" href={`${langPrefix}/berita`}>
+                  <a className="menu-link" href={newsHomeHref(activeLang)}>
                     <div>{dictionary.navbar.news}</div>
                   </a>
                 </li>

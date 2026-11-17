@@ -1,6 +1,7 @@
 import React from "react";
 import Image from "next/image";
 import { berita } from "@/app/types";
+import { newsHref } from "@/app/utils/newsUrl";
 
 interface NewsListProps {
   news: berita[];
@@ -11,8 +12,6 @@ const truncate = (text: string, max: number) =>
   text.length > max ? text.slice(0, max) + "..." : text;
 
 export const NewsList: React.FC<NewsListProps> = ({ news, lang }) => {
-  const langPrefix = lang === "id" ? "" : `/${lang}`;
-
   return (
     <>
       {news.map((item) => (
@@ -20,7 +19,7 @@ export const NewsList: React.FC<NewsListProps> = ({ news, lang }) => {
           <div className="entry row mb-custom">
             <div className="col-md-6">
               <div className="entry-image">
-                <a href={`${langPrefix}/berita/show/${item.slug || item.id}`}>
+                <a href={newsHref(item, lang)}>
                   <Image
                     src={item.cover}
                     alt={item.judul}
@@ -34,7 +33,7 @@ export const NewsList: React.FC<NewsListProps> = ({ news, lang }) => {
             <div className="col-md-6 mt-3 mt-md-0">
               <div className="entry-title title-sm nott">
                 <h3>
-                  <a href={`${langPrefix}/berita/show/${item.slug || item.id}`}>
+                  <a href={newsHref(item, lang)}>
                     {item.judul}
                   </a>
                 </h3>

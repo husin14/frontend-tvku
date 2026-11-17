@@ -13,6 +13,7 @@ import YtPreview from "@/app/components/yt-preview";
 import { formatDate } from "@/app/utils/dateFormatter";
 import useBannerImpression from "@/app/hooks/useBannerImpression";
 import { kategori } from "@/app/types";
+import { newsCategoryHref, newsHref } from "@/app/utils/newsUrl";
 
 function getKategori(item: berita): kategori | undefined {
   return item.berita?.kategori ?? item.kategori;
@@ -48,9 +49,6 @@ export default function BeritaDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showIklan, setShowIklan] = useState(false);
-
-  const frontendUrl = process.env.NEXT_PUBLIC_FRONTEND_URL || "https://tvku.tv";
-  const langPrefix = lang === "id" ? "" : `/${lang}`;
 
   // Automatically get the path for news links (e.g., /berita/show/ or /en/berita/show/)
   const pathBerita = pathname.substring(0, pathname.lastIndexOf('/') + 1);
@@ -185,7 +183,7 @@ export default function BeritaDetailPage() {
   }
 
   // URL kanonis untuk Disqus dan social share
-  const pageUrl = `${frontendUrl}${langPrefix}/berita/show/${slug}`;
+  const pageUrl = newsHref(berita, lang);
 
   return (
     <>
@@ -195,7 +193,7 @@ export default function BeritaDetailPage() {
         <div className="col-lg-8">
           {berita.kategori && !berita.cover && (
             <div className="mb-3 ms-2">
-              <a href={`${langPrefix}/berita/${berita.kategori.id_kategori}`} className="badge bg-secondary text-white p-2">
+              <a href={newsCategoryHref(berita.kategori.id_kategori, lang)} className="badge bg-secondary text-white p-2">
                 {berita.kategori.nama}
               </a>
             </div>
@@ -244,7 +242,7 @@ export default function BeritaDetailPage() {
                 />
                 {berita.kategori && (
                   <div className="entry-categories">
-                    <a href={`${langPrefix}/berita/${berita.kategori.id_kategori}`} className="bg-travel">
+                    <a href={newsCategoryHref(berita.kategori.id_kategori, lang)} className="bg-travel">
                       {berita.kategori.nama}
                     </a>
                   </div>
@@ -276,7 +274,7 @@ export default function BeritaDetailPage() {
                     <div className="grid-inner row align-items-start gutter-20">
                       <div className="col-4">
                         <div className="entry-image mb-0">
-                          <a href={`${langPrefix}/berita/show/${item.slug || item.id}`}>
+                          <a href={newsHref(item, lang)}>
                             <Image
                               src={item.cover}
                               alt={item.judul}
@@ -291,7 +289,7 @@ export default function BeritaDetailPage() {
                       <div className="col-8">
                         <div className="entry-title title-xs mb-2">
                           <h3 className="mb-0">
-                            <a href={`${langPrefix}/berita/show/${item.slug || item.id}`}>
+                            <a href={newsHref(item, lang)}>
                               {item.judul}
                             </a>
                           </h3>

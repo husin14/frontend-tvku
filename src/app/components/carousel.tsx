@@ -3,6 +3,7 @@
 import { berita } from "../types";
 import { useEffect, useState, useRef } from "react";
 import apiClient from "../utils/apiClient";
+import { newsHref } from "../utils/newsUrl";
 
 declare global {
   interface Window {
@@ -150,13 +151,13 @@ const Carousel = () => {
                   <div className="bg-overlay-content text-overlay-mask dark desc-sm align-items-end justify-content-start p-4">
                     <div className="position-relative w-100">
                       <div className="entry-categories">
-                        <a href={`/berita/show/${item.slug || item.id}`} className="bg-fashion">
+                        <a href={newsHref(item)} className="bg-fashion">
                           {item.kategori.nama}
                         </a>
                       </div>
                       <div className="entry-title nott">
                         <h3 className="fw-semibold mb-2">
-                          <a href={`/berita/show/${item.slug || item.id}`} className="text-light">
+                          <a href={newsHref(item)} className="text-light">
                             {item.judul}
                           </a>
                         </h3>

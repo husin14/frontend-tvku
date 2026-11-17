@@ -3,6 +3,7 @@ import Image from "next/image";
 import SocialMedia from "./socialMedia";
 import { berita } from "@/app/types";
 import { formatDate } from "@/app/utils/dateFormatter";
+import { newsHref } from "@/app/utils/newsUrl";
 
 interface SideBarProps {
   recentPosts?: berita[];
@@ -12,8 +13,6 @@ interface SideBarProps {
 }
 
 const SideBar: React.FC<SideBarProps> = ({ recentPosts, popularPosts, lang = "id", marginTop }) => {
-  const langPrefix = lang === "id" ? "" : `/${lang}`;
-
   return (
     <div className={`col-lg-4 sticky-sidebar-wrap ${marginTop ? "" : "mt-5 mt-lg-0"}`} style={marginTop ? { marginTop: marginTop } : {}}>
       <div className="sticky-sidebar">
@@ -32,7 +31,7 @@ const SideBar: React.FC<SideBarProps> = ({ recentPosts, popularPosts, lang = "id
                   <div className="grid-inner row align-items-start g-0">
                     <div className="col-auto">
                       <div className="entry-image mb-0">
-                        <a href={`${langPrefix}/berita/show/${item.slug || item.id}`}>
+                        <a href={newsHref(item, lang)}>
                           <Image
                             src={item.cover}
                             alt={item.judul}
@@ -47,7 +46,7 @@ const SideBar: React.FC<SideBarProps> = ({ recentPosts, popularPosts, lang = "id
                     <div className="col ps-3">
                       <div className="entry-title">
                         <h4 className="fw-semibold mb-1" style={{ fontSize: "0.95rem", lineHeight: "1.3" }}>
-                          <a href={`${langPrefix}/berita/show/${item.slug || item.id}`} className="text-dark">
+                          <a href={newsHref(item, lang)} className="text-dark">
                             {item.judul}
                           </a>
                         </h4>
@@ -85,7 +84,7 @@ const SideBar: React.FC<SideBarProps> = ({ recentPosts, popularPosts, lang = "id
                   <div className="grid-inner row align-items-start g-0">
                     <div className="col-auto">
                       <div className="entry-image mb-0">
-                        <a href={`${langPrefix}/berita/show/${item.slug || item.id}`}>
+                        <a href={newsHref(item, lang)}>
                           <Image
                             src={item.cover}
                             alt={item.judul}
@@ -100,7 +99,7 @@ const SideBar: React.FC<SideBarProps> = ({ recentPosts, popularPosts, lang = "id
                     <div className="col ps-3">
                       <div className="entry-title">
                         <h4 className="fw-semibold mb-1" style={{ fontSize: "0.95rem", lineHeight: "1.3" }}>
-                          <a href={`${langPrefix}/berita/show/${item.slug || item.id}`} className="text-dark">
+                          <a href={newsHref(item, lang)} className="text-dark">
                             {item.judul}
                           </a>
                         </h4>

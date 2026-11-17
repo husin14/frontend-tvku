@@ -7,6 +7,7 @@ import Sidebar from "@/app/components/sideBar";
 import Carousel from "@/app/components/carousel";
 import { formatDate } from "@/app/utils/dateFormatter";
 import { getDictionary, Locale } from "@/app/dictionaries";
+import { newsCategoryHref, newsHref, newsLatestHref } from "@/app/utils/newsUrl";
 
 function getKategori(item: berita): kategori | undefined {
   return item.berita?.kategori ?? item.kategori;
@@ -138,7 +139,6 @@ export default async function BeritaPage({
 
   const data = beritaTerbaru[0];
   const beritaUtama = beritaEnam[0];
-  const langPrefix = lang === "id" ? "" : `/${lang}`;
   const more = await fetchVariable("berita_page.more");
 
   return (
@@ -150,8 +150,7 @@ export default async function BeritaPage({
               <div className="entry">
                 <div className="entry-image">
                   <a
-                    href={`${langPrefix}/berita/show/${beritaUtama.slug || beritaUtama.id
-                      }`}
+                    href={newsHref(beritaUtama, lang)}
                   >
                     <Image
                       src={
@@ -168,8 +167,7 @@ export default async function BeritaPage({
                 <div className="entry-title title-sm">
                   <h3 style={{ marginBottom: '0px' }}>
                     <a
-                      href={`${langPrefix}/berita/show/${beritaUtama.slug || beritaUtama.id
-                        }`}
+                      href={newsHref(beritaUtama, lang)}
                     >
                       {beritaUtama.judul}
                     </a>
@@ -206,7 +204,7 @@ export default async function BeritaPage({
                 <div className="grid-inner row g-0">
                   <div className="col-auto">
                     <div className="entry-image">
-                      <a href={`${langPrefix}/berita/show/${item.slug || item.id}`}>
+                      <a href={newsHref(item, lang)}>
                         <Image
                           src={
                             item.cover ||
@@ -223,7 +221,7 @@ export default async function BeritaPage({
                     <div className="entry-title">
                       <h4 className="berita-sidebar-title">
                         <a
-                          href={`${langPrefix}/berita/show/${item.slug || item.id}`}
+                          href={newsHref(item, lang)}
                         >
                           {item.judul}
                         </a>
@@ -261,7 +259,7 @@ export default async function BeritaPage({
             <h4 className="mb-0 pe-2 ls1 text-uppercase fw-bold">
               {dictionary.berita_page.latest_news}
             </h4>
-            | <a href={`${langPrefix}/berita/beritaterbaru`}> {more || dictionary.berita_page.more || "Selengkapnya.."}</a>
+            | <a href={newsLatestHref(lang)}> {more || dictionary.berita_page.more || "Selengkapnya.."}</a>
             <button
               className="navbar-toggler"
               style={{ visibility: "hidden" }}
@@ -289,7 +287,7 @@ export default async function BeritaPage({
                   <div className="posts-md">
                     <div className="entry">
                       <div className="entry-image">
-                        <a href={`${langPrefix}/berita/show/${data.slug || data.id}`}>
+                        <a href={newsHref(data, lang)}>
                           <Image
                             src={data.cover}
                             alt={data.judul}
@@ -300,7 +298,7 @@ export default async function BeritaPage({
                         </a>
                         {/* <div className="entry-categories">
                           <a
-                            href={`${langPrefix}/berita/show/${data.slug || data.id}`}
+                            href={newsHref(data, lang)}
                             className="bg-travel"
                           >
                             {getKategoriName(data, lang)}
@@ -309,7 +307,7 @@ export default async function BeritaPage({
                       </div>
                       <div className="entry-title nott">
                         <h3 className="mb-2">
-                          <a href={`${langPrefix}/berita/show/${data.slug || data.id}`}>{data.judul}</a>
+                          <a href={newsHref(data, lang)}>{data.judul}</a>
                         </h3>
                       </div>
                       <div className="entry-meta berita-meta-compact">
@@ -338,7 +336,7 @@ export default async function BeritaPage({
                         <div className="grid-inner row align-items-start g-0">
                           <div className="col-auto">
                             <div className="entry-image">
-                              <a href={`${langPrefix}/berita/show/${item.slug || item.id}`}>
+                              <a href={newsHref(item, lang)}>
                                 <Image
                                   src={item.cover}
                                   alt={item.judul}
@@ -352,7 +350,7 @@ export default async function BeritaPage({
                             <div className="entry-title">
                               <h4 style={{ marginTop: '-5px' }}>
                                 <a
-                                  href={`${langPrefix}/berita/show/${item.slug || item.id}`}
+                                  href={newsHref(item, lang)}
                                 >
                                   {item.judul}
                                 </a>
@@ -384,7 +382,7 @@ export default async function BeritaPage({
                     <div className="posts-md">
                       <div className="entry">
                         <div className="entry-image">
-                          <a href={`${langPrefix}/berita/show/${item.slug || item.id}`}>
+                          <a href={newsHref(item, lang)}>
                             <Image
                               src={item.cover}
                               alt={item.judul}
@@ -395,7 +393,7 @@ export default async function BeritaPage({
                           </a>
                           <div className="entry-categories">
                             <a
-                              href={`${langPrefix}/berita/show/${item.slug || item.id}`}
+                              href={newsHref(item, lang)}
                               className="bg-lifestyle"
                             >
                               {getKategoriName(item, lang)}
@@ -404,7 +402,7 @@ export default async function BeritaPage({
                         </div>
                         <div className="entry-title title-sm nott">
                           <h3 className="mb-2">
-                            <a href={`${langPrefix}/berita/show/${item.slug || item.id}`}>
+                            <a href={newsHref(item, lang)}>
                               {item.judul}
                             </a>
                           </h3>
@@ -438,7 +436,7 @@ export default async function BeritaPage({
                     <div className="grid-inner row align-items-start no-gutter">
                       <div className="col-auto">
                         <div className="entry-image">
-                          <a href={`${langPrefix}/berita/show/${item.slug || item.id}`}>
+                          <a href={newsHref(item, lang)}>
                             <Image
                               src={item.cover}
                               alt={item.judul}
@@ -451,7 +449,7 @@ export default async function BeritaPage({
                       <div className="col ps-3">
                         <div className="entry-title">
                           <h4 className="fw-medium">
-                            <a href={`${langPrefix}/berita/show/${item.slug || item.id}`}>
+                            <a href={newsHref(item, lang)}>
                               {item.judul}
                             </a>
                           </h4>
@@ -495,7 +493,7 @@ export default async function BeritaPage({
                     <div className="entry row mb-5">
                       <div className="col-md-6">
                         <div className="entry-image">
-                          <a href={`${langPrefix}/berita/show/${item.slug || item.id}`}>
+                          <a href={newsHref(item, lang)}>
                             <Image
                               src={item.cover}
                               alt={item.judul}
@@ -509,7 +507,7 @@ export default async function BeritaPage({
                       <div className="col-md-6 mt-3 mt-md-0">
                         <div className="entry-title title-sm nott">
                           <h3>
-                            <a href={`${langPrefix}/berita/show/${item.slug || item.id}`}>
+                            <a href={newsHref(item, lang)}>
                               {item.judul}
                             </a>
                           </h3>
@@ -557,7 +555,7 @@ export default async function BeritaPage({
                       className="d-flex align-items-center"
                     >
                       <a
-                        href={`${langPrefix}/berita/${item.id_kategori}`}
+                        href={newsCategoryHref(item.id_kategori, lang)}
                         className="flex-fill text-black"
                       >
                         {item.nama}
@@ -580,7 +578,7 @@ export default async function BeritaPage({
                       <div className="grid-inner row align-items-start g-0">
                         <div className="col-auto">
                           <div className="entry-image">
-                            <a href={`${langPrefix}/berita/show/${item.slug || item.id}`}>
+                            <a href={newsHref(item, lang)}>
                               <Image
                                 src={item.cover}
                                 alt={item.judul}
@@ -593,7 +591,7 @@ export default async function BeritaPage({
                         <div className="col ps-3">
                           <div className="entry-title">
                             <h4 className="fw-semibold berita-sidebar-title">
-                              <a href={`${langPrefix}/berita/show/${item.slug || item.id}`}>
+                              <a href={newsHref(item, lang)}>
                                 {item.judul}
                               </a>
                             </h4>
@@ -603,7 +601,7 @@ export default async function BeritaPage({
                               <li style={{ color: "black" }}>
                                 <i className="icon-calendar3"></i>
                                 <a
-                                  href={`${langPrefix}/berita/show/${item.slug || item.id}`}
+                                  href={newsHref(item, lang)}
                                   style={{ color: "black" }}
                                 >
                                   {formatDate(item.waktu, lang)}
