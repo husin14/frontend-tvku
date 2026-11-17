@@ -2,8 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import Hls from "hls.js";
+import { liveStreamUrl } from "@/app/utils/liveStream";
 
-const STREAM_URL = "https://tvku.tv/hlsstream/hls/live.m3u8";
+const STREAM_URL = liveStreamUrl;
 
 export default function LiveStreamingPage() {
   const videoRef = useRef<HTMLVideoElement>(null);

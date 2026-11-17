@@ -92,6 +92,15 @@ export interface jadwalAcara{
   };
 }
 
+export interface sliderHome {
+  id: number;
+  judul: string;
+  sub_judul: string;
+  gambar: string;
+  urutan?: number;
+  url?: string | null;
+}
+
 export interface OurProgram {
   id: number;
   thumbnail: string;

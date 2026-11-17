@@ -6,6 +6,7 @@ import Image from "next/image";
 import TvkuBlue from "../../../../public/beranda_assets/images/tvkublue2x.png";
 import TvkuWhite from "../../../../public/beranda_assets/images/tvkuwhite2x.png";
 import { ChevronDown } from "lucide-react";
+import { jatengNewsUrl } from "@/app/utils/jatengNews";
 import enDictionary from "../../../../public/dictionaries/en.json";
 import idDictionary from "../../../../public/dictionaries/id.json";
 
@@ -94,12 +95,10 @@ export default function Navbar({
     window.location.href = newPathname || "/";
   };
 
-  const isHomepage = pathname === "/" || pathname === "/en";
-
   return (
     <header
       id="header"
-      className={`full-header transparent-header${isHomepage ? " navbar-home" : ""}`}
+      className="full-header transparent-header"
       data-sticky-class="not-dark"
     >
       <div id="header-wrap">
@@ -150,7 +149,8 @@ export default function Navbar({
                   </a>
                 </li>
                 <li className="menu-item">
-                  <a className="menu-link" href={`${langPrefix}/berita`}>
+                  {/* Berita dibuka di portal Jateng News, sama seperti tvku.tv yang live */}
+                  <a className="menu-link" href={jatengNewsUrl}>
                     <div>{dictionary.navbar.news}</div>
                   </a>
                 </li>

@@ -1,0 +1,444 @@
+/* Widget "Tanya Dira": tombol mengambang dengan sosok Dira, panel chat bergaya TVKU. */
+
+.dira {
+  --dongker: #0f2a4a;
+  --langit: #1b91ce;
+  --langit-tua: #12709f;
+  --awan: #f3f6f9;
+  --garis: #dde4eb;
+  --redup: #5f6c79;
+  --grafit: #26313d;
+  --kapur: #ffc93c;
+
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 1000;
+  font-family: var(--font-body), "Segoe UI", system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--grafit);
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (min-width: 768px) {
+  .dira {
+    right: 24px;
+    bottom: 24px;
+  }
+}
+
+.dira :where(h2, p, ul, li) {
+  margin: 0;
+  padding: 0;
+}
+
+.dira :where(button, textarea) {
+  font: inherit;
+  color: inherit;
+}
+
+.dira :focus-visible {
+  outline: 2px solid var(--langit);
+  outline-offset: 3px;
+}
+
+/* ---------- Tombol mengambang: pil dongker dengan avatar bulat Dira ---------- */
+
+.dira .launcher {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 20px 6px 6px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--dongker);
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 0 0 3px #fff, 0 14px 32px -10px rgba(15, 42, 74, 0.55);
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+
+.dira .launcher:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 3px #fff, 0 18px 36px -10px rgba(15, 42, 74, 0.6);
+}
+
+.launcherAvatar {
+  position: relative;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(160deg, #3aa9e0 0%, var(--langit) 60%, var(--langit-tua) 100%);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35);
+}
+
+.launcherAvatar img {
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.launcherOnline {
+  position: absolute;
+  right: 1px;
+  bottom: 2px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #3ddc84;
+  box-shadow: 0 0 0 2.5px var(--dongker);
+}
+
+.launcherText {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.launcherLabel {
+  font-family: var(--font-display), var(--font-body), sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.launcherSub {
+  margin-top: 2px;
+  color: #b9cadb;
+  font-size: 0.75rem;
+}
+
+/* Di layar kecil cukup avatar bulat + nama, supaya tidak menutupi konten */
+@media (max-width: 575.98px) {
+  .dira .launcher {
+    gap: 10px;
+    padding: 5px 16px 5px 5px;
+  }
+
+  .launcherAvatar {
+    width: 48px;
+    height: 48px;
+  }
+
+  .launcherSub {
+    display: none;
+  }
+}
+
+/* ---------- Panel chat ---------- */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  width: min(380px, calc(100vw - 32px));
+  height: min(620px, calc(100dvh - 48px));
+  border-radius: 18px;
+  background: #fff;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(15, 42, 74, 0.08), 0 24px 60px -12px rgba(15, 42, 74, 0.35);
+  animation: munculDira 180ms ease-out;
+}
+
+@keyframes munculDira {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Di HP, panel memenuhi layar */
+@media (max-width: 575.98px) {
+  .dira:has(.panel) {
+    inset: 0;
+  }
+
+  .panel {
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+  }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 12px 14px 16px;
+  background: var(--dongker);
+  color: #fff;
+}
+
+.avatar {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--langit);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85);
+}
+
+.avatar img {
+  object-fit: cover;
+}
+
+.headerText {
+  flex: 1;
+  min-width: 0;
+}
+
+.headerText h2 {
+  color: #fff;
+  font-family: var(--font-display), var(--font-body), sans-serif;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.headerText p {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #b9cadb;
+  font-size: 0.8125rem;
+}
+
+.onlineDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #3ddc84;
+}
+
+.dira .headerLink {
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: #d6e4f2;
+  font-size: 0.75rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.dira .iconButton {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  cursor: pointer;
+}
+
+.dira .iconButton:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.iconButton svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* ---------- Pesan ---------- */
+
+.messages {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--awan);
+}
+
+.bubble {
+  max-width: 86%;
+  padding: 10px 14px;
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+}
+
+.bubble p + p,
+.bubble p + ul,
+.bubble ul + p {
+  margin-top: 8px;
+}
+
+.bubble ul {
+  padding-left: 18px;
+  list-style: disc;
+}
+
+.bubble li + li {
+  margin-top: 4px;
+}
+
+.bubble a {
+  color: var(--langit-tua);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.bubbleDira {
+  align-self: flex-start;
+  background: #fff;
+  border-bottom-left-radius: 4px;
+  box-shadow: 0 0 0 1px var(--garis);
+}
+
+.bubbleUser {
+  align-self: flex-end;
+  background: var(--dongker);
+  color: #fff;
+  border-bottom-right-radius: 4px;
+  white-space: pre-wrap;
+}
+
+.saran {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dira .saran button {
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--dongker);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--garis);
+  cursor: pointer;
+  transition: box-shadow 160ms ease;
+}
+
+.dira .saran button:hover {
+  box-shadow: inset 0 0 0 1px var(--langit);
+}
+
+.typing {
+  display: flex;
+  gap: 5px;
+  padding: 14px 16px;
+}
+
+.typing span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #9fb0c2;
+  animation: ketik 1.1s ease-in-out infinite;
+}
+
+.typing span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.typing span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes ketik {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+.error {
+  align-self: stretch;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fdecef;
+  color: #9b1230;
+  font-size: 0.875rem;
+}
+
+/* ---------- Kolom tulis ---------- */
+
+.composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 12px 12px 6px;
+  border-top: 1px solid var(--garis);
+  background: #fff;
+}
+
+.dira .composer textarea {
+  flex: 1;
+  min-height: 44px;
+  max-height: 120px;
+  padding: 11px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--awan);
+  box-shadow: inset 0 0 0 1px var(--garis);
+  resize: none;
+  field-sizing: content;
+}
+
+.dira .composer textarea:focus {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--langit);
+}
+
+.dira .send {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--dongker);
+  color: #fff;
+  cursor: pointer;
+}
+
+.dira .send:disabled {
+  background: #b7c3cf;
+  cursor: not-allowed;
+}
+
+.send svg {
+  width: 18px;
+  height: 18px;
+}
+
+.note {
+  padding: 0 16px 10px;
+  background: #fff;
+  color: var(--redup);
+  font-size: 0.6875rem;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dira *,
+  .dira *::before,
+  .dira *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

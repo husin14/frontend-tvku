@@ -1,0 +1,174 @@
+/* Footer TVKU: dongker, logo putih, menu, layanan, dan kontak. */
+
+.footer {
+  --langit: #1b91ce;
+  --dongker: #0f2a4a;
+  --kapur: #ffc93c;
+  --teks: #c9d8e8;
+  --garis: rgba(255, 255, 255, 0.14);
+
+  background: var(--dongker);
+  color: var(--teks);
+  font-family: var(--font-body), "Segoe UI", system-ui, sans-serif;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.footer :where(h2, h3, p, ul, li, address) {
+  margin: 0;
+  padding: 0;
+  font-style: normal;
+}
+
+.footer :where(ul) {
+  list-style: none;
+}
+
+.footer :where(a) {
+  color: inherit;
+  text-decoration: none;
+}
+
+.footer :where(img) {
+  display: block;
+  max-width: 100%;
+}
+
+.footer :focus-visible {
+  outline: 3px solid var(--kapur);
+  outline-offset: 3px;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 1264px;
+  margin: 0 auto;
+  padding: 64px 16px 0;
+}
+
+@media (min-width: 768px) {
+  .wrap {
+    padding: 80px 24px 0;
+  }
+}
+
+@media (min-width: 1200px) {
+  .wrap {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+}
+
+.grid {
+  display: grid;
+  gap: 40px 32px;
+}
+
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .grid {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.8fr) minmax(0, 0.8fr) minmax(0, 1.3fr);
+    gap: 48px;
+  }
+}
+
+.logo {
+  width: 120px;
+  height: auto;
+}
+
+.tagline {
+  margin-top: 20px;
+  max-width: 34ch;
+  color: #fff;
+  font-family: var(--font-display), var(--font-body), sans-serif;
+  font-size: 1.3125rem;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.social {
+  display: flex;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.social a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--garis);
+  color: #fff;
+}
+
+.social a:hover {
+  background: var(--langit);
+  box-shadow: none;
+}
+
+.social svg {
+  width: 20px;
+  height: 20px;
+}
+
+.colTitle {
+  color: #fff;
+  font-family: var(--font-display), var(--font-body), sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  margin-bottom: 16px;
+}
+
+.links li + li {
+  margin-top: 10px;
+}
+
+.links a:hover,
+.contact a:hover {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.contact li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 12px;
+}
+
+.contact a[href^="tel:"],
+.contact a[href^="https://wa.me"] {
+  white-space: nowrap;
+}
+
+.contact li + li {
+  margin-top: 14px;
+}
+
+.contact svg {
+  width: 18px;
+  height: 18px;
+  margin-top: 3px;
+  color: var(--langit);
+}
+
+.bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-top: 32px;
+  padding: 20px 0 28px;
+  border-top: 1px solid var(--garis);
+  font-size: 0.8125rem;
+}
