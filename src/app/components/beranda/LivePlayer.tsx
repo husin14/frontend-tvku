@@ -7,18 +7,23 @@ import type HlsType from "hls.js";
 import type { Locale } from "@/app/dictionaries";
 import { liveStreamUrl as streamUrl } from "@/app/utils/liveStream";
 import { getBerandaCopy } from "@/app/components/beranda/berandaCopy";
+import { youtubeTvku } from "@/app/components/program/programCopy";
 import styles from "@/app/components/beranda/beranda.module.css";
 
 type LivePlayerProps = {
   lang: Locale;
   acara: string | null;
+  /** Dipakai di halaman /livestream: tanpa baris keterangan dan tautan ke halaman itu sendiri. */
+  diHalamanLive?: boolean;
+  /** Dipanggil saat video mulai atau berhenti diputar (untuk lampu "Mengudara"). */
+  onStatusPutar?: (diputar: boolean) => void;
 };
 
 /**
  * Poster ringan di awal; hls.js baru diunduh saat pengunjung menekan putar,
  * jadi beranda tidak memuat stream atau library video sebelum dibutuhkan.
  */
-export const LivePlayer: React.FC<LivePlayerProps> = ({ lang, acara }) => {
+export const LivePlayer: React.FC<LivePlayerProps> = ({ lang, acara, diHalamanLive = false, onStatusPutar }) => {
   const copy = getBerandaCopy(lang);
   const langPrefix = lang === "id" ? "" : `/${lang}`;
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -83,6 +88,9 @@ export const LivePlayer: React.FC<LivePlayerProps> = ({ lang, acara }) => {
             ref={videoRef}
             controls
             playsInline
+            onPlaying={() => onStatusPutar?.(true)}
+            onPause={() => onStatusPutar?.(false)}
+            onEnded={() => onStatusPutar?.(false)}
             aria-label={acara ? `${copy.siaranTitle}: ${acara}` : copy.siaranTitle}
           />
         ) : (
@@ -115,16 +123,25 @@ export const LivePlayer: React.FC<LivePlayerProps> = ({ lang, acara }) => {
         )}
         {gagal && (
           <p className={styles.playerError} role="status">
-            {copy.playerGagal} <a href={`${langPrefix}/livestream`}>{copy.bukaLive}</a>
+            {copy.playerGagal}{" "}
+            {diHalamanLive ? (
+              <a href={youtubeTvku} target="_blank" rel="noopener noreferrer">
+                {copy.tontonYoutube}
+              </a>
+            ) : (
+              <a href={`${langPrefix}/livestream`}>{copy.bukaLive}</a>
+            )}
           </p>
         )}
       </div>
-      <div className={styles.playerFoot}>
-        <span>{copy.playerNote}</span>
-        <a className={styles.textLink} href={`${langPrefix}/livestream`}>
-          {copy.bukaLive}
-        </a>
-      </div>
+      {!diHalamanLive && (
+        <div className={styles.playerFoot}>
+          <span>{copy.playerNote}</span>
+          <a className={styles.textLink} href={`${langPrefix}/livestream`}>
+            {copy.bukaLive}
+          </a>
+        </div>
+      )}
     </div>
   );
 };

@@ -1,156 +1,86 @@
-"use client";
+import React from "react";
+import type { Metadata } from "next";
+import { Tv, Youtube } from "lucide-react";
+import type { Locale } from "@/app/dictionaries";
+import { ambilDenganCache as ambil, listResponse } from "@/app/utils/apiCache";
+import { jadwalAcara } from "@/app/types";
+import { fontVariables } from "@/app/fonts";
+import { getWaktuSiaran, zonaSiaran } from "@/app/utils/jadwalSiaran";
+import { getLiveCopy } from "@/app/components/livestream/liveCopy";
+import { PanggungLive } from "@/app/components/livestream/PanggungLive";
+import beranda from "@/app/components/beranda/beranda.module.css";
+import styles from "@/app/components/livestream/live.module.css";
 
-import { useEffect, useRef } from "react";
-import Hls from "hls.js";
-import { liveStreamUrl } from "@/app/utils/liveStream";
+// Jadwal hari ini dibuat ulang paling lama tiap 60 detik; status "sedang tayang" dihitung ulang di browser.
+export const revalidate = 60;
 
-const STREAM_URL = liveStreamUrl;
+type PageProps = { params: Promise<{ lang: Locale }> };
 
-export default function LiveStreamingPage() {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const hlsRef = useRef<Hls | null>(null);
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { lang } = await params;
+  const copy = getLiveCopy(lang);
+  return { title: `${copy.metaTitle} | TVKU Semarang`, description: copy.metaDescription };
+}
 
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
+const IkonCara: React.FC<{ ikon: string }> = ({ ikon }) => {
+  if (ikon === "tv") return <Tv className={styles.waysIcon} aria-hidden="true" />;
+  if (ikon === "youtube") return <Youtube className={styles.waysIcon} aria-hidden="true" />;
+  // lucide-react tidak punya ikon TikTok; pakai logo sederhana yang sama dengan footer.
+  return (
+    <svg className={styles.waysIcon} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M16.6 5.82A4.28 4.28 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.27 0 .53.04.78.12V9.75a5.7 5.7 0 1 0 4.92 5.65V9.01a7.3 7.3 0 0 0 4.3 1.38V7.3a4.27 4.27 0 0 1-3.2-1.48Z" />
+    </svg>
+  );
+};
 
-    let hls: Hls | null = null;
+export default async function LiveStreamingPage({ params }: PageProps) {
+  const { lang } = await params;
+  const copy = getLiveCopy(lang);
+  const waktu = getWaktuSiaran();
 
-    if (video.canPlayType("application/vnd.apple.mpegurl")) {
-      video.src = STREAM_URL;
-    } else if (Hls.isSupported()) {
-      hls = new Hls({
-        enableWorker: true,
-        lowLatencyMode: true,
-      });
+  const jadwalRes = await ambil<listResponse<jadwalAcara>>(
+    `/jadwal-acara-public?id_hari=${waktu.idHari}`,
+    "jadwal acara"
+  );
 
-      hls.loadSource(STREAM_URL);
-      hls.attachMedia(video);
-
-      hls.on(Hls.Events.ERROR, (event, data) => {
-        if (data.fatal) {
-          switch (data.type) {
-            case Hls.ErrorTypes.NETWORK_ERROR:
-              hls?.startLoad();
-              break;
-            case Hls.ErrorTypes.MEDIA_ERROR:
-              hls?.recoverMediaError();
-              break;
-            default:
-              hls?.destroy();
-              break;
-          }
-        }
-      });
-
-      hlsRef.current = hls;
-    }
-
-    return () => {
-      if (hls) {
-        hls.destroy();
-        hlsRef.current = null;
-      }
-    };
-  }, []);
+  const labelTanggal = new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "id-ID", {
+    timeZone: zonaSiaran,
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(new Date());
 
   return (
-    <>
-      <style jsx>{`
-        .video-container {
-          position: relative;
-          width: 100%;
-          max-width: 960px;
-          margin: 0 auto;
-          background: #000;
-        }
-        .play-button-overlay {
-          position: absolute;
-          top: 0;
-          left: 0;
-          width: 100%;
-          height: 100%;
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          background: rgba(0, 0, 0, 0.2);
-          z-index: 10;
-          cursor: pointer;
-          transition: opacity 0.3s, visibility 0.3s;
-        }
-        .play-button-overlay:hover {
-          background: rgba(0, 0, 0, 0.4);
-        }
-        .play-icon {
-          width: 80px;
-          height: 80px;
-          background: rgba(27, 145, 206, 0.9);
-          border-radius: 50%;
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          color: white;
-          font-size: 40px;
-          box-shadow: 0 0 20px rgba(0,0,0,0.5);
-        }
-        .play-icon i {
-          margin-left: 8px;
-        }
-        /* Hide overlay when video is playing */
-        .video-playing .play-button-overlay {
-          opacity: 0;
-          visibility: hidden;
-          pointer-events: none;
-        }
-      `}</style>
+    <div className={`${fontVariables} ${beranda.root} ${styles.page}`}>
+      <PanggungLive
+        lang={lang}
+        jadwal={jadwalRes?.data ?? []}
+        menitAwal={waktu.menit}
+        labelTanggal={labelTanggal}
+      />
 
-      <section id="page-title">
-        <div className="container clearfix">
-          <h1>Live Streaming</h1>
-          <ol className="breadcrumb">
-            <li className="breadcrumb-item">
-              <a href="#">Home</a>
-            </li>
-            <li className="breadcrumb-item active" aria-current="page">
-              Live Streaming
-            </li>
-          </ol>
+      <section className={styles.ways} aria-labelledby="judul-cara-lain">
+        <div className={beranda.wrap}>
+          <h2 id="judul-cara-lain" className={beranda.sectionTitle}>
+            {copy.caraLainJudul}
+          </h2>
+          <ul className={styles.waysList}>
+            {copy.caraLain.map((c) => (
+              <li key={c.ikon}>
+                <IkonCara ikon={c.ikon} />
+                <h3 className={styles.waysTitle}>{c.judul}</h3>
+                <p className={styles.waysText}>{c.teks}</p>
+                {c.tautan && (
+                  <a className={styles.waysLink} href={c.tautan} target="_blank" rel="noopener noreferrer">
+                    {c.label}
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
-
-      <section id="content">
-        <div className="content-wrap">
-          <div className="container clearfix">
-            <div className="row justify-content-center col-mb-50">
-              <div className="video-container">
-                <div 
-                  className="play-button-overlay"
-                  onClick={() => {
-                    videoRef.current?.play().catch(e => console.error("Play error:", e));
-                  }}
-                >
-                  <div className="play-icon">
-                    <i className="icon-play"></i>
-                  </div>
-                </div>
-                <video
-                  ref={videoRef}
-                  id="video-player"
-                  style={{ width: "100%", height: "auto", display: "block" }}
-                  controls
-                  preload="auto"
-                  playsInline
-                  onPlay={(e) => e.currentTarget.parentElement?.classList.add('video-playing')}
-                  onPause={(e) => e.currentTarget.parentElement?.classList.remove('video-playing')}
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-      <br />
-      <br />
-      <br />
-    </>
+    </div>
   );
 }

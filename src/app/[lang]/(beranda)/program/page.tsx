@@ -12,6 +12,7 @@ import { getBerandaCopy } from "@/app/components/beranda/berandaCopy";
 import { itemPratinjau, PreviewDialog, PreviewTrigger } from "@/app/components/beranda/PreviewGambar";
 import { getProgramCopy, infoProgram, tiktokTvku } from "@/app/components/program/programCopy";
 import { JadwalSepekan, slotRundown } from "@/app/components/program/JadwalSepekan";
+import { KepalaHalaman } from "@/app/components/halaman/KepalaHalaman";
 import beranda from "@/app/components/beranda/beranda.module.css";
 import styles from "@/app/components/program/program.module.css";
 
@@ -93,29 +94,21 @@ export default async function ProgramPage({ params }: PageProps) {
 
   return (
     <div className={`${fontVariables} ${beranda.root} ${styles.page}`}>
-      <header className={styles.head}>
-        <div className={beranda.wrap}>
-          <nav aria-label="Breadcrumb" className={styles.crumbs}>
-            <a href={`${langPrefix}/`}>{copy.beranda}</a>
-            <span aria-hidden="true">/</span>
-            <span aria-current="page">{copy.judul}</span>
-          </nav>
-          <div className={styles.headGrid}>
-            <div>
-              <h1 className={styles.title}>{copy.judul}</h1>
-              <p className={styles.lede}>{copy.lede}</p>
-            </div>
-            <div className={styles.headActions}>
-              <a className={`${beranda.button} ${beranda.buttonPrimary}`} href="#jadwal">
-                {copy.keJadwal}
-              </a>
-              <a className={beranda.textLink} href={`${langPrefix}/livestream`}>
-                {copy.tontonLangsung}
-              </a>
-            </div>
-          </div>
-        </div>
-      </header>
+      <KepalaHalaman
+        judul={copy.judul}
+        lede={copy.lede}
+        remah={[{ label: copy.beranda, href: `${langPrefix}/` }, { label: copy.judul }]}
+        aksi={
+          <>
+            <a className={`${beranda.button} ${beranda.buttonPrimary}`} href="#jadwal">
+              {copy.keJadwal}
+            </a>
+            <a className={beranda.textLink} href={`${langPrefix}/livestream`}>
+              {copy.tontonLangsung}
+            </a>
+          </>
+        }
+      />
 
       <section className={styles.block} aria-labelledby="judul-unggulan">
         <div className={beranda.wrap}>

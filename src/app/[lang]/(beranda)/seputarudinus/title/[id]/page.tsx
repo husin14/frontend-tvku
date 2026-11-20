@@ -1,247 +1,141 @@
-"use client";
+import React from "react";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import type { Locale } from "@/app/dictionaries";
+import { ambilDenganCache as ambil } from "@/app/utils/apiCache";
+import { ApiSlideResponse, SeputarUdinusSlideTitle } from "@/app/types";
+import { fontVariables } from "@/app/fonts";
+import { KepalaHalaman } from "@/app/components/halaman/KepalaHalaman";
+import { VideoCard } from "@/app/components/seputar/VideoCard";
+import { getSeputarCopy } from "@/app/components/seputar/seputarCopy";
+import beranda from "@/app/components/beranda/beranda.module.css";
+import halaman from "@/app/components/halaman/halaman.module.css";
+import styles from "@/app/components/seputar/seputar.module.css";
 
-import React, { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
-import Image from "next/image";
-import apiClient from "@/app/utils/apiClient";
-import { SeputarUdinusSlide, SeputarUdinusSlideTitle, ApiSlideResponse } from "@/app/types";
+export const revalidate = 60;
 
-export default function SeputarUdinusTitlePage() {
-  const params = useParams();
-  const id = params.id as string;
-  const page = (params.page as string) || "1";
+type PageProps = { params: Promise<{ lang: Locale; id: string; page?: string }> };
 
-  const [slides, setSlides] = useState<SeputarUdinusSlide[]>([]);
-  const [title, setTitle] = useState<SeputarUdinusSlideTitle | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [pagination, setPagination] = useState({
-    currentPage: 1,
-    lastPage: 1,
-  });
+const ambilJudul = (id: string) =>
+  ambil<{ data?: SeputarUdinusSlideTitle } & Partial<SeputarUdinusSlideTitle>>(
+    `/seputar-dinus-slides-title/${encodeURIComponent(id)}`,
+    "kategori seputar udinus"
+  ).then((res) => (res?.data ?? (res?.judul ? (res as SeputarUdinusSlideTitle) : null)));
 
-  useEffect(() => {
-    if (!id) return;
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { lang, id } = await params;
+  const copy = getSeputarCopy(lang);
+  const judul = await ambilJudul(id);
+  return { title: `${judul?.judul ?? copy.metaTitle} | ${copy.metaTitle} | TVKU Semarang` };
+}
 
-    const fetchData = async () => {
-      setLoading(true);
-      setError(null);
+/** Nomor halaman ringkas: 1 … 4 5 [6] 7 8 … 39 */
+function susunNomor(sekarang: number, terakhir: number): (number | "…")[] {
+  if (terakhir <= 7) return Array.from({ length: terakhir }, (_, i) => i + 1);
+  const hasil: (number | "…")[] = [1];
+  const dari = Math.max(2, sekarang - 2);
+  const sampai = Math.min(terakhir - 1, sekarang + 2);
+  if (dari > 2) hasil.push("…");
+  for (let n = dari; n <= sampai; n++) hasil.push(n);
+  if (sampai < terakhir - 1) hasil.push("…");
+  hasil.push(terakhir);
+  return hasil;
+}
 
-      try {
-        const [slidesRes, titleRes] = await Promise.all([
-          apiClient.get(`/seputar-dinus-slider?id_slides_title=${id}&current_page=${page}`),
-          apiClient.get(`/seputar-dinus-slides-title/${id}`)
-        ]);
+export default async function SeputarKategoriPage({ params }: PageProps) {
+  const { lang, id, page } = await params;
+  const copy = getSeputarCopy(lang);
+  const langPrefix = lang === "id" ? "" : `/${lang}`;
+  const base = `${langPrefix}/seputarudinus`;
+  const nomor = Math.max(1, Number.parseInt(page ?? "1", 10) || 1);
 
-        const slidesData: ApiSlideResponse = slidesRes.data;
-        const titleData = titleRes.data.data || titleRes.data;
+  const [judul, daftar] = await Promise.all([
+    ambilJudul(id),
+    ambil<ApiSlideResponse>(
+      `/seputar-dinus-slider?id_slides_title=${encodeURIComponent(id)}&current_page=${nomor}`,
+      "video seputar udinus"
+    ),
+  ]);
 
-        setSlides(slidesData.data);
-        setTitle(titleData);
-        setPagination({
-          currentPage: slidesData.current_page,
-          lastPage: slidesData.last_page,
-        });
-      } catch (err) {
-        console.error("Failed to fetch data:", err);
-        setError("Gagal memuat data.");
-      } finally {
-        setLoading(false);
-      }
-    };
+  if (!judul) notFound();
 
-    fetchData();
-  }, [id, page]);
-
-  const getPageRange = () => {
-    const pages: (number | string)[] = [];
-    const total_no_of_pages = pagination.lastPage;
-    const adjacents = 2;
-    const currPage = pagination.currentPage;
-
-    if (total_no_of_pages <= 10) {
-      for (let counter = 1; counter <= total_no_of_pages; counter++) {
-        pages.push(counter);
-      }
-    } else {
-      if (currPage <= 5) {
-        for (let counter = 1; counter < 9; counter++) {
-          pages.push(counter);
-        }
-        pages.push("...");
-      } else if (currPage > 5 && currPage < total_no_of_pages - 4) {
-        pages.push("...");
-        for (
-          let counter = currPage - adjacents;
-          counter <= currPage + adjacents;
-          counter++
-        ) {
-          pages.push(counter);
-        }
-        pages.push("...");
-      } else {
-        pages.push("...");
-        for (
-          let counter = total_no_of_pages - 6;
-          counter <= total_no_of_pages;
-          counter++
-        ) {
-          pages.push(counter);
-        }
-      }
-    }
-    return pages;
-  };
-
-  if (loading) {
-    return (
-      <div className="container">
-        <div className="text-center py-5">
-          <div className="spinner-border" role="status">
-            <span className="visually-hidden">Loading...</span>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (error || !title) {
-    return (
-      <div className="container">
-        <div className="alert alert-danger my-5" role="alert">
-          {error || "Data tidak ditemukan"}
-        </div>
-      </div>
-    );
-  }
+  const video = daftar?.data ?? [];
+  const terakhir = daftar?.last_page ?? 1;
+  const hrefHalaman = (n: number) => (n === 1 ? `${base}/title/${id}` : `${base}/title/${id}/${n}`);
 
   return (
-    <>
-      <section id="page-title">
-        <div className="container clearfix">
-          <h1>{title.judul}</h1>
-          <ol className="breadcrumb">
-            <li className="breadcrumb-item">
-              <a href="/">Home</a>
-            </li>
-            <li className="breadcrumb-item">
-              <a href="/seputarudinus">Seputar Udinus</a>
-            </li>
-            <li className="breadcrumb-item active" aria-current="page">
-              {title.judul}
-            </li>
-          </ol>
-        </div>
-      </section>
+    <div className={`${fontVariables} ${beranda.root} ${styles.page}`}>
+      <KepalaHalaman
+        judul={judul.judul}
+        lede={daftar?.total ? copy.kategoriLede(daftar.total) : undefined}
+        remah={[
+          { label: copy.beranda, href: `${langPrefix}/` },
+          { label: copy.judul, href: base },
+          { label: judul.judul },
+        ]}
+      />
 
-      <section id="content">
-        <div className="content-wrap">
-          <div className="container">
-            <div className="row justify-content-center col-mb-50">
-              {slides.map((slide) => {
-                const thumbnailUrl = slide.thumbnail.startsWith("http")
-                  ? slide.thumbnail
-                  : `https://tvku.tv/storage/sptudinus/${slide.thumbnail}`;
-                
-                return (
-                  <div key={slide.id} className="col-sm-12 col-md-6 col-lg-4">
-                    <div className="feature-box media-box">
-                      <div className="fbox-media">
-                        <a href={`/seputarudinus/content/${slide.id}`}>
-                          <Image
-                            src={thumbnailUrl}
-                            alt={slide.teks}
-                            width={500}
-                            height={300}
-                          />
-                        </a>
-                      </div>
-                      <div className="fbox-content px-0">
-                        <a href={`/seputarudinus/content/${slide.id}`}>
-                          <h3>{slide.teks}</h3>
-                        </a>
-                        
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+      <section className={styles.block} aria-label={nomor > 1 ? copy.halaman(nomor) : judul.judul}>
+        <div className={beranda.wrap}>
+          {video.length === 0 ? (
+            <p className={styles.empty}>{copy.kosong}</p>
+          ) : (
+            <ul className={styles.videoGrid}>
+              {video.map((v) => (
+                <li key={v.id}>
+                  <VideoCard
+                    video={v}
+                    href={`${base}/content/${v.id}`}
+                    sizes="(min-width: 1200px) 280px, (min-width: 992px) 33vw, (min-width: 576px) 50vw, 100vw"
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
 
-            {/* Pagination Section */}
-            {pagination.lastPage > 1 && (
-              <div className="pagination-container text-center mt-4">
-                <ul className="pagination pagination-rounded justify-content-center flex-wrap">
-                  {/* First Page */}
-                  <li className={`page-item ${pagination.currentPage <= 1 ? "disabled" : ""}`}>
-                    <a
-                      className="page-link"
-                      href={`/seputarudinus/title/${id}/1`}
-                      aria-label="First"
-                    >
-                      <span aria-hidden="true">&laquo;</span>
+          {terakhir > 1 && (
+            <nav aria-label={copy.nomorHalaman}>
+              <ol className={halaman.pager}>
+                {nomor > 1 && (
+                  <li>
+                    <a href={hrefHalaman(nomor - 1)} aria-label={copy.halamanSebelumnya}>
+                      ‹
                     </a>
                   </li>
-
-                  {/* Previous Page */}
-                  <li className={`page-item ${pagination.currentPage <= 1 ? "disabled" : ""}`}>
-                    <a
-                      className="page-link"
-                      href={`/seputarudinus/title/${id}/${Math.max(1, pagination.currentPage - 1)}`}
-                      aria-label="Previous"
-                    >
-                      <span aria-hidden="true">&lsaquo;</span>
-                    </a>
-                  </li>
-
-                  {/* Dynamic Page Numbers */}
-                  {getPageRange().map((pageNumber, index) => (
-                    <li
-                      key={index}
-                      className={`page-item ${
-                        pageNumber === pagination.currentPage ? "active" : ""
-                      } ${typeof pageNumber === "string" ? "disabled" : ""}`}
-                    >
-                      {typeof pageNumber === "number" ? (
-                        <a
-                          href={`/seputarudinus/title/${id}/${pageNumber}`}
-                          className="page-link"
-                        >
-                          {pageNumber}
-                        </a>
+                )}
+                {susunNomor(nomor, terakhir).map((n, idx) =>
+                  n === "…" ? (
+                    <li key={`jeda-${idx}`}>
+                      <span className={halaman.gap} aria-hidden="true">
+                        …
+                      </span>
+                    </li>
+                  ) : (
+                    <li key={n}>
+                      {n === nomor ? (
+                        <span aria-current="page" aria-label={copy.halaman(n)}>
+                          {n}
+                        </span>
                       ) : (
-                        <span className="page-link">{pageNumber}</span>
+                        <a href={hrefHalaman(n)} aria-label={copy.halaman(n)}>
+                          {n}
+                        </a>
                       )}
                     </li>
-                  ))}
-
-                  {/* Next Page */}
-                  <li className={`page-item ${pagination.currentPage >= pagination.lastPage ? "disabled" : ""}`}>
-                    <a
-                      className="page-link"
-                      href={`/seputarudinus/title/${id}/${Math.min(pagination.lastPage, pagination.currentPage + 1)}`}
-                      aria-label="Next"
-                    >
-                      <span aria-hidden="true">&rsaquo;</span>
+                  )
+                )}
+                {nomor < terakhir && (
+                  <li>
+                    <a href={hrefHalaman(nomor + 1)} aria-label={copy.halamanBerikutnya}>
+                      ›
                     </a>
                   </li>
-
-                  {/* Last Page */}
-                  <li className={`page-item ${pagination.currentPage >= pagination.lastPage ? "disabled" : ""}`}>
-                    <a
-                      className="page-link"
-                      href={`/seputarudinus/title/${id}/${pagination.lastPage}`}
-                      aria-label="Last"
-                    >
-                      <span aria-hidden="true">&raquo;</span>
-                    </a>
-                  </li>
-                </ul>
-              </div>
-            )}
-          </div>
+                )}
+              </ol>
+            </nav>
+          )}
         </div>
       </section>
-    </>
+    </div>
   );
 }

@@ -1,105 +1,165 @@
-"use client";
+import React from "react";
+import type { Metadata } from "next";
+import { ArrowUpRight } from "lucide-react";
+import type { Locale } from "@/app/dictionaries";
+import { ambilDenganCache as ambil } from "@/app/utils/apiCache";
+import { ApiSlideResponse, SeputarUdinusSlide, SeputarUdinusSlideTitle } from "@/app/types";
+import { fontVariables } from "@/app/fonts";
+import { judulVideo, paragrafDeskripsi, youtubeIdDari } from "@/app/utils/seputarUdinus";
+import { KepalaHalaman } from "@/app/components/halaman/KepalaHalaman";
+import { VideoCard } from "@/app/components/seputar/VideoCard";
+import { getSeputarCopy } from "@/app/components/seputar/seputarCopy";
+import beranda from "@/app/components/beranda/beranda.module.css";
+import halaman from "@/app/components/halaman/halaman.module.css";
+import styles from "@/app/components/seputar/seputar.module.css";
 
-import React, { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
-import apiClient from "@/app/utils/apiClient";
-import { SeputarUdinusSlide } from "@/app/types";
+export const revalidate = 300;
 
-export default function SeputarUdinusDetailPage() {
-  const params = useParams();
-  const id = params.id as string;
+type PageProps = { params: Promise<{ lang: Locale; id: string }> };
 
-  const [slide, setSlide] = useState<SeputarUdinusSlide | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+const ambilVideo = (id: string) =>
+  ambil<{ data?: SeputarUdinusSlide } & Partial<SeputarUdinusSlide>>(
+    `/seputar-dinus-slider/${encodeURIComponent(id)}`,
+    "video seputar udinus"
+  ).then((res) => (res?.data ?? (res?.id ? (res as SeputarUdinusSlide) : null)));
 
-  useEffect(() => {
-    if (!id) return;
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { lang, id } = await params;
+  const copy = getSeputarCopy(lang);
+  const video = await ambilVideo(id);
+  if (!video) return { title: `${copy.metaTitle} | TVKU Semarang` };
+  return {
+    title: `${judulVideo(video)} | ${copy.metaTitle} | TVKU Semarang`,
+    description: paragrafDeskripsi(video.deskripsi)[0],
+  };
+}
 
-    const fetchData = async () => {
-      setLoading(true);
-      setError(null);
+export default async function SeputarVideoPage({ params }: PageProps) {
+  const { lang, id } = await params;
+  const copy = getSeputarCopy(lang);
+  const langPrefix = lang === "id" ? "" : `/${lang}`;
+  const base = `${langPrefix}/seputarudinus`;
 
-      try {
-        const response = await apiClient.get(`/seputar-dinus-slider/${id}`);
-        const data = response.data.data || response.data;
-        setSlide(data);
-      } catch (err) {
-        console.error("Failed to fetch data:", err);
-        setError("Gagal memuat data atau konten tidak ditemukan.");
-      } finally {
-        setLoading(false);
-      }
-    };
+  const video = await ambilVideo(id);
 
-    fetchData();
-  }, [id]);
-
-  if (loading) {
+  if (!video) {
     return (
-      <div className="container">
-        <div className="text-center py-5">
-          <div className="spinner-border" role="status">
-            <span className="visually-hidden">Loading...</span>
-          </div>
-        </div>
+      <div className={`${fontVariables} ${beranda.root} ${styles.page}`}>
+        <KepalaHalaman
+          judul={copy.judul}
+          lede={copy.tidakDitemukan}
+          remah={[{ label: copy.beranda, href: `${langPrefix}/` }, { label: copy.judul }]}
+          aksi={
+            <a className={`${beranda.button} ${beranda.buttonPrimary}`} href={base}>
+              {copy.kembali}
+            </a>
+          }
+        />
       </div>
     );
   }
 
-  if (error || !slide) {
-    return (
-      <div className="container">
-        <div className="alert alert-danger my-5" role="alert">
-          {error || "Konten tidak ditemukan"}
-        </div>
-      </div>
-    );
-  }
+  const [kategoriRes, lainRes] = await Promise.all([
+    ambil<{ data?: SeputarUdinusSlideTitle } & Partial<SeputarUdinusSlideTitle>>(
+      `/seputar-dinus-slides-title/${video.id_slides_title}`,
+      "kategori seputar udinus"
+    ),
+    ambil<ApiSlideResponse>(
+      `/seputar-dinus-slider?id_slides_title=${video.id_slides_title}&current_page=1`,
+      "video seputar udinus"
+    ),
+  ]);
+  const kategori = kategoriRes?.data ?? (kategoriRes?.judul ? (kategoriRes as SeputarUdinusSlideTitle) : null);
+  const lain = (lainRes?.data ?? []).filter((v) => v.id !== video.id).slice(0, 6);
 
-  // Extract YouTube ID
-  let youtubeId = "aaa";
-  if (slide.link) {
-    const match = slide.link.match(
-      /(?:youtube(?:-nocookie)?\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/ ]{11})/i
-    );
-    if (match) {
-      youtubeId = match[1];
-    }
-  }
+  const judul = judulVideo(video);
+  const ytId = youtubeIdDari(video.link);
+  const paragraf = paragrafDeskripsi(video.deskripsi);
+  const hrefKategori = kategori ? `${base}/title/${kategori.id}` : base;
 
   return (
-    <section id="content">
-      <div className="content-wrap">
-        <div className="container clearfix">
-          <div className="single-post mb-0">
-            <div className="entry clearfix">
-              <div className="entry-title">
-                <h2>{slide.teks}</h2>
+    <div className={`${fontVariables} ${beranda.root} ${styles.page}`}>
+      <section className={styles.watch}>
+        <div className={beranda.wrap}>
+          <nav aria-label="Breadcrumb">
+            <ol className={halaman.crumbs}>
+              <li>
+                <a href={`${langPrefix}/`}>{copy.beranda}</a>
+              </li>
+              <li>
+                <a href={base}>{copy.judul}</a>
+              </li>
+              {kategori && (
+                <li>
+                  <a href={hrefKategori}>{kategori.judul}</a>
+                </li>
+              )}
+            </ol>
+          </nav>
+
+          <div className={styles.watchGrid}>
+            <article>
+              <div className={styles.frame}>
+                {ytId ? (
+                  <iframe
+                    src={`https://www.youtube-nocookie.com/embed/${ytId}?rel=0`}
+                    title={judul}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    allowFullScreen
+                    loading="lazy"
+                  />
+                ) : (
+                  <p className={styles.frameEmpty}>{copy.tanpaVideo}</p>
+                )}
               </div>
 
-              <div className="entry-meta">
-                {/* Meta list can be added here if needed in the future */}
+              <h1 className={styles.watchTitle}>{judul}</h1>
+              <div className={styles.watchMeta}>
+                {kategori && (
+                  <a className={styles.watchCategory} href={hrefKategori}>
+                    {kategori.judul}
+                  </a>
+                )}
+                {video.link && (
+                  <a className={styles.youtubeLink} href={video.link} target="_blank" rel="noopener noreferrer">
+                    {copy.tontonYoutube}
+                    <ArrowUpRight aria-hidden="true" />
+                  </a>
+                )}
               </div>
 
-              <iframe
-                src={`https://www.youtube.com/embed/${youtubeId}?autoplay=1`}
-                allow="autoplay; encrypted-media"
-                allowFullScreen
-                style={{
-                  width: "100%",
-                  aspectRatio: "16 / 9",
-                  border: "none",
-                }}
-              ></iframe>
+              {paragraf.length > 0 && (
+                <div className={styles.description}>
+                  {paragraf.map((p, idx) => (
+                    <p key={idx}>{p}</p>
+                  ))}
+                </div>
+              )}
+            </article>
 
-              <div className="entry-content mt-4">
-                <div dangerouslySetInnerHTML={{ __html: slide.deskripsi }} />
-              </div>
-            </div>
+            {lain.length > 0 && kategori && (
+              <aside aria-labelledby="judul-video-lain">
+                <h2 id="judul-video-lain" className={styles.asideTitle}>
+                  {copy.videoLain(kategori.judul)}
+                </h2>
+                <ul className={`${styles.sideList} ${styles.asideList}`}>
+                  {lain.map((v) => (
+                    <li key={v.id}>
+                      <VideoCard video={v} href={`${base}/content/${v.id}`} sizes="148px" />
+                    </li>
+                  ))}
+                </ul>
+                <p className={styles.asideMore}>
+                  <a className={styles.seeAll} href={hrefKategori}>
+                    {copy.lihatSemuaKategori(kategori.judul)}
+                  </a>
+                </p>
+              </aside>
+            )}
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
   );
 }
