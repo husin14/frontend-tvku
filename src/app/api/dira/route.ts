@@ -34,6 +34,40 @@ function lewatBatas(ip: string): boolean {
   return false;
 }
 
+// Cache jawaban untuk pertanyaan pembuka yang sama (misal tombol saran), 5 menit.
+// Gemini kadang butuh beberapa detik sebelum kata pertama; pertanyaan umum jadi bisa dijawab seketika.
+const cacheJawabanMs = 5 * 60 * 1000;
+const cacheJawaban = new Map<string, { teks: string; waktu: number }>();
+
+function kunciPertanyaan(teks: string) {
+  return teks
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function ambilCacheJawaban(kunci: string) {
+  const isi = cacheJawaban.get(kunci);
+  if (isi && Date.now() - isi.waktu < cacheJawabanMs) return isi.teks;
+  if (isi) cacheJawaban.delete(kunci);
+  return null;
+}
+
+function simpanCacheJawaban(kunci: string, teks: string) {
+  if (cacheJawaban.size >= 200) {
+    const tertua = cacheJawaban.keys().next().value;
+    if (tertua !== undefined) cacheJawaban.delete(tertua);
+  }
+  cacheJawaban.set(kunci, { teks, waktu: Date.now() });
+}
+
+const headerTeks = {
+  "Content-Type": "text/plain; charset=utf-8",
+  "Cache-Control": "no-store",
+  "X-Content-Type-Options": "nosniff",
+};
+
 interface pesanMasuk {
   role: "user" | "assistant";
   text: string;
@@ -72,6 +106,13 @@ export async function POST(req: NextRequest) {
     return galat(400, "Tulis pertanyaanmu dulu, ya.");
   }
 
+  // Pertanyaan pembuka yang sama dalam 5 menit terakhir: kirim jawaban dari cache.
+  const kunciCache = pesan.length === 1 ? kunciPertanyaan(pesan[0].text) : null;
+  const dariCache = kunciCache ? ambilCacheJawaban(kunciCache) : null;
+  if (dariCache) {
+    return new Response(dariCache, { headers: { ...headerTeks, "X-Dira-Cache": "hit" } });
+  }
+
   const model = process.env.GEMINI_MODEL || modelBawaan;
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`;
 
@@ -83,7 +124,12 @@ export async function POST(req: NextRequest) {
       body: JSON.stringify({
         system_instruction: { parts: [{ text: await buatInstruksiDira() }] },
         contents: pesan.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.text }] })),
-        generationConfig: { temperature: 0.4, maxOutputTokens: 700 },
+        generationConfig: {
+          temperature: 0.4,
+          maxOutputTokens: 700,
+          // Dira menjawab pertanyaan umum; berpikir minimal mempercepat kata pertama.
+          thinkingConfig: { thinkingLevel: "minimal" },
+        },
       }),
     });
   } catch (err) {
@@ -106,11 +152,13 @@ export async function POST(req: NextRequest) {
   const dekoder = new TextDecoder();
   const enkoder = new TextEncoder();
   let sisa = "";
+  let jawabanLengkap = "";
 
   const aliran = new ReadableStream<Uint8Array>({
     async pull(controller) {
       const { done, value } = await pembaca.read();
       if (done) {
+        if (kunciCache && jawabanLengkap.trim()) simpanCacheJawaban(kunciCache, jawabanLengkap);
         controller.close();
         return;
       }
@@ -125,7 +173,10 @@ export async function POST(req: NextRequest) {
           const teks = (json?.candidates?.[0]?.content?.parts ?? [])
             .map((p: { text?: string }) => p.text ?? "")
             .join("");
-          if (teks) controller.enqueue(enkoder.encode(teks));
+          if (teks) {
+            jawabanLengkap += teks;
+            controller.enqueue(enkoder.encode(teks));
+          }
         } catch {
           // potongan data yang tidak lengkap diabaikan
         }
@@ -136,11 +187,5 @@ export async function POST(req: NextRequest) {
     },
   });
 
-  return new Response(aliran, {
-    headers: {
-      "Content-Type": "text/plain; charset=utf-8",
-      "Cache-Control": "no-store",
-      "X-Content-Type-Options": "nosniff",
-    },
-  });
+  return new Response(aliran, { headers: { ...headerTeks, "X-Dira-Cache": "miss" } });
 }

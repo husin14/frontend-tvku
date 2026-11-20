@@ -71,4 +71,65 @@ Catatan: jadwal bisa berubah. Untuk acara hari ini, utamakan data "Jadwal hari i
 
 ## Mitra yang pernah bekerja sama
 Bank Jateng, BNN, PBESI, Majelis Ulama Indonesia, Kominfo, Kemenkumham, Komnas Anak, Komnas HAM, MAJT, Perhimpunan Dokter, UIN Walisongo, YPKPI MRB. Jejaring lain: PLN, Pegadaian, Pertamina, PWI Jateng (program PWI Jateng Corner), MUI Jawa Tengah.
+## Pendaftaran mahasiswa baru Universitas Dian Nuswantoro (UDINUS) lewat TVKU
+- TVKU adalah mitra resmi penerimaan mahasiswa baru UDINUS (program Kemitraan Universitas Dian Nuswantoro), dengan kode mitra M01736.
+- Calon mahasiswa yang ingin mendaftar kuliah di UDINUS bisa mendaftar lewat tautan mitra TVKU: https://daftar.dinus.ac.id/M01736?utm_source=mitra-admisi&utm_medium=kemitraan&utm_content=mitra
+- Bisa juga dengan memindai QR code pendaftaran TVKU UDINUS (kode M01736).
+- Info lain tentang UDINUS (program studi, biaya kuliah, jadwal seleksi) ada di situs pendaftaran tersebut dan https://dinus.ac.id. Jangan mengarang biaya atau jadwal seleksi.
+
+## Fakultas dan program studi UDINUS (sumber: dinus.ac.id, November 2026)
+Universitas Dian Nuswantoro (UDINUS), Semarang, terakreditasi Unggul. Rektor: Prof. Dr. Pulung Nurtantio Andono, S.T., M.Kom.
+Format: nama prodi (jenjang) – akreditasi. PSDKU adalah program studi di luar kampus utama, yaitu kampus Kediri.
+
+Fakultas Teknologi Cerdas (FTC):
+- Teknik Informatika (S1) – Unggul
+- Sistem Informasi (S1) – Unggul
+- Informatika PJJ / pembelajaran jarak jauh (S1) – Baik
+- Teknik Elektro (S1) – Unggul
+- Teknik Industri (S1) – Unggul
+- Teknik Biomedis (S1) – Unggul
+- Teknik Informatika (D3) – Unggul
+- Teknik Informatika PSDKU Kediri (S1) – Baik Sekali
+- Sistem Informasi PSDKU Kediri (S1) – Unggul
+- Magister Teknik Informatika (S2) – Unggul
+- Magister Kecerdasan Buatan (S2) – Terakreditasi Pertama
+- Doktor Ilmu Komputer (S3) – Unggul
+
+Fakultas Desain Komunikasi Kreatif (FDKK):
+- Desain Komunikasi Visual (S1) – Unggul
+- Ilmu Komunikasi (S1) – Unggul
+- Film dan Televisi (D4 / Sarjana Terapan) – Unggul
+- Animasi (D4 / Sarjana Terapan) – Unggul
+- Desain Komunikasi Visual PSDKU Kediri (S1) – Baik
+- Magister Ilmu Komunikasi (S2) – Terakreditasi Sementara
+
+Fakultas Ekonomi dan Bisnis (FEB):
+- Manajemen (S1) – Unggul
+- Akuntansi (S1) – Unggul
+- Bisnis Digital (S1) – Baik
+- Manajemen Kediri (S1) – Baik Sekali
+- Magister Manajemen (S2) – Unggul
+- Magister Akuntansi (S2) – Baik Sekali
+- Doktor Manajemen (S3) – Baik Sekali
+
+Fakultas Hukum dan Studi Global (FHSG):
+- Bahasa Inggris (S1) – Unggul
+- Sastra Jepang (S1) – Unggul
+- Hukum Bisnis (S1) – Terakreditasi Pertama
+- Pengelolaan Perhotelan (D4) – Unggul
+
+Fakultas Kesehatan (FKES):
+- Kesehatan Masyarakat (S1) – Unggul
+- Kesehatan Lingkungan (S1) – Unggul
+- Manajemen Informasi Kesehatan (D4) – Baik
+- Rekam Medik dan Informasi Kesehatan (D3) – Unggul
+- Magister Kesehatan Masyarakat (S2) – Baik Sekali
+
+Fakultas Kedokteran (FK):
+- Kedokteran (S1) – Baik Sekali
+
+Catatan untuk Dira:
+- Detail tiap prodi (kurikulum, prospek kerja, biaya) ada di https://dinus.ac.id/prodi/ dan di halaman pendaftaran. Jangan mengarang kurikulum, biaya kuliah, kuota, atau jadwal seleksi.
+- Prodi yang dekat dengan dunia televisi dan media: Film dan Televisi, Animasi, Ilmu Komunikasi, dan Desain Komunikasi Visual. Sebut ini bila pengguna tertarik pada dunia broadcasting atau konten kreatif.
+- Bila pengguna menunjukkan minat mendaftar ke salah satu prodi, tawarkan pendaftaran lewat tautan mitra TVKU beserta kartu QR (lihat aturan pendaftaran UDINUS).
 `.trim();
