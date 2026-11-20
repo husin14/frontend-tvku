@@ -10,6 +10,7 @@ import {
   kerjasama,
 } from "@/app/types";
 import { formatDate } from "@/app/utils/dateFormatter";
+import { hurufJudul } from "@/app/utils/hurufJudul";
 import { jatengNewsBeritaUrl, jatengNewsUrl } from "@/app/utils/jatengNews";
 import { getBerandaCopy } from "@/app/components/beranda/berandaCopy";
 import { ScrollRow } from "@/app/components/beranda/ScrollRow";
@@ -18,18 +19,7 @@ import styles from "@/app/components/beranda/beranda.module.css";
 
 const langPrefixOf = (lang: Locale) => (lang === "id" ? "" : `/${lang}`);
 
-const kataKecil = new Set(["in", "of", "and", "the", "di", "dan", "yang", "untuk"]);
-
-/** Data lama ada yang ditulis kapital semua; ubah ke huruf judul supaya nama tempat tetap kapital. */
-const kalimat = (teks: string) => {
-  const t = (teks || "").trim();
-  if (t !== t.toUpperCase()) return t;
-  return t
-    .toLowerCase()
-    .split(" ")
-    .map((kata, i) => (i > 0 && kataKecil.has(kata) ? kata : kata.charAt(0).toUpperCase() + kata.slice(1)))
-    .join(" ");
-};
+const kalimat = hurufJudul;
 
 const SectionTitle: React.FC<{ id: string; children: React.ReactNode }> = ({ id, children }) => (
   <h2 id={id} className={styles.sectionTitle}>
