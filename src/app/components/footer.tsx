@@ -19,7 +19,7 @@ const urutanSosial: socialPlatform[] = ["youtube", "instagram", "tiktok"];
 
 // Akun resmi dari Company Profile TVKU 2025; dipakai bila API tautan sosial belum tersedia.
 const sosialBawaan: socialLink[] = [
-  { platform: "youtube", url: "https://www.youtube.com/@tvkuch49udinus" },
+  { platform: "youtube", url: "https://www.youtube.com/@tvku_udinus" },
   { platform: "instagram", url: "https://www.instagram.com/tvku_smg" },
   { platform: "tiktok", url: "https://www.tiktok.com/@tvku_smg" },
 ];

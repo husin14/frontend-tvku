@@ -25,7 +25,7 @@ const id = {
       ikon: "youtube",
       judul: "YouTube TVKU",
       teks: "Tayangan ulang program dan siaran langsung acara tertentu.",
-      tautan: "https://www.youtube.com/@tvkuch49udinus",
+      tautan: "https://www.youtube.com/@tvku_udinus",
       label: "Buka YouTube",
     },
     {
@@ -63,7 +63,7 @@ const en: typeof id = {
       ikon: "youtube",
       judul: "TVKU on YouTube",
       teks: "Program replays and live streams of selected shows.",
-      tautan: "https://www.youtube.com/@tvkuch49udinus",
+      tautan: "https://www.youtube.com/@tvku_udinus",
       label: "Open YouTube",
     },
     {

@@ -5,7 +5,7 @@ import type { Locale } from "@/app/dictionaries";
  * supaya beranda dan halaman ini selalu sama; di sini hanya deskripsi dan tautan tontonnya.
  */
 
-export const youtubeTvku = "https://www.youtube.com/@tvkuch49udinus";
+export const youtubeTvku = "https://www.youtube.com/@tvku_udinus";
 export const tiktokTvku = "https://www.tiktok.com/@tvku_smg";
 
 export interface infoProgram {

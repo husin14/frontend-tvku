@@ -22,7 +22,7 @@ export const pengetahuanTvku = `
 ## Cara menonton
 - Siaran TV digital TVKU di kanal 30 UHF, mengudara 24 jam setiap hari, menjangkau Semarang dan sejumlah kabupaten/kota di Jawa Tengah.
 - Live streaming: https://tvku.tv/livestream (juga ada player siaran langsung di beranda tvku.tv).
-- YouTube: https://www.youtube.com/@tvkuch49udinus
+- YouTube: https://www.youtube.com/@tvku_udinus
 - TikTok: https://www.tiktok.com/@tvku_smg (ada program Live TikTok)
 - Instagram: https://www.instagram.com/tvku_smg
 - Berita TVKU dibaca di portal Jateng News: https://jateng.news

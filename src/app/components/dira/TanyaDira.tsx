@@ -5,6 +5,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Send, X } from "lucide-react";
 import { fontVariables } from "@/app/fonts";
+import { eventBukaDira } from "@/app/utils/dira/bukaDira";
 import styles from "@/app/components/dira/tanyaDira.module.css";
 
 interface pesanChat {
@@ -173,6 +174,13 @@ export default function TanyaDira() {
   useEffect(() => {
     if (terbuka) inputRef.current?.focus();
   }, [terbuka]);
+
+  // Tombol lain di halaman (mis. halaman Kontak) bisa membuka Dira lewat event ini.
+  useEffect(() => {
+    const buka = () => setTerbuka(true);
+    window.addEventListener(eventBukaDira, buka);
+    return () => window.removeEventListener(eventBukaDira, buka);
+  }, []);
 
   const tutup = useCallback(() => {
     setTerbuka(false);
