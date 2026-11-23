@@ -1,0 +1,1653 @@
+/*
+ * Beranda "Kampus Mengudara" — versi lebih tenang dan elegan.
+ * Satu elemen yang diingat: gedung TVKU berdiri di atas dua cincin garis tipis dari logo.
+ * Sisanya disiplin: putih, abu biru sangat muda, dongker; judul Bricolage berbobot sedang.
+ * Merah hanya untuk status siaran langsung; emas hanya untuk tahun penghargaan.
+ * Semua selector dibatasi di .root supaya tidak bentrok dengan tema Canvas.
+ */
+
+.root {
+  --dongker: #0f2a4a;
+  --langit: #1b91ce;
+  --langit-tua: #12709f;
+  --awan: #f3f6f9;
+  --grafit: #26313d;
+  --redup: #5f6c79;
+  --garis: #dde4eb;
+  --tally: #d7193a;
+  --emas: #d8b15a;
+
+  --gutter: 20px;
+  --max: 1180px;
+  --radius: 10px;
+
+  font-family: var(--font-body), "Segoe UI", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--grafit);
+  background: #fff;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (min-width: 768px) {
+  .root {
+    --gutter: 32px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .root {
+    --gutter: 40px;
+  }
+}
+
+/* Reset ringan terhadap aturan global tema Canvas/Bootstrap */
+.root :where(h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote) {
+  margin: 0;
+  padding: 0;
+}
+
+.root :where(h1, h2, h3, h4) {
+  font-family: var(--font-display), var(--font-body), sans-serif;
+  color: var(--dongker);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  line-height: 1.15;
+}
+
+.root :where(ul, ol) {
+  list-style: none;
+}
+
+.root :where(a) {
+  color: inherit;
+  text-decoration: none;
+}
+
+.root :where(button) {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.root :where(img) {
+  display: block;
+  max-width: 100%;
+}
+
+.root :focus-visible {
+  outline: 2px solid var(--langit);
+  outline-offset: 4px;
+}
+
+.wrap {
+  width: 100%;
+  max-width: calc(var(--max) + var(--gutter) * 2);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.section {
+  padding: 72px 0;
+}
+
+.sectionAwan {
+  background: var(--awan);
+}
+
+.sectionDongker {
+  background: var(--dongker);
+  color: #c9d6e4;
+}
+
+@media (min-width: 992px) {
+  .section {
+    padding: 112px 0;
+  }
+}
+
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 32px;
+  margin-bottom: 40px;
+}
+
+.sectionTitle {
+  font-size: clamp(1.875rem, 3vw, 2.625rem);
+  letter-spacing: -0.02em;
+}
+
+.sectionDongker .sectionTitle {
+  color: #fff;
+}
+
+.sectionLede {
+  max-width: 56ch;
+  margin-top: 12px;
+  color: var(--redup);
+  font-size: 1.0625rem;
+}
+
+.sectionDongker .sectionLede {
+  color: #a9bccf;
+}
+
+.textLink {
+  color: var(--dongker);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--langit);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+  transition: color 160ms ease;
+}
+
+.textLink:hover {
+  color: var(--langit-tua);
+}
+
+/* ---------- Tombol ---------- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding: 0 28px;
+  border-radius: 999px;
+  font-weight: 600;
+  transition: background-color 160ms ease;
+}
+
+.buttonPrimary {
+  background: var(--dongker);
+  color: #fff;
+}
+
+.buttonPrimary:hover {
+  background: var(--langit-tua);
+  color: #fff;
+}
+
+/* ---------- Highlight (banner dari admin), tepat setelah sambutan ---------- */
+
+.highlight {
+  padding: 48px 0 8px;
+  background: #fff;
+}
+
+@media (min-width: 992px) {
+  .highlight {
+    padding-top: 64px;
+  }
+}
+
+/* Slide aktif sejajar tepi konten; slide berikutnya mengintip di kanan */
+.highlightTrack {
+  --hl-offset: max(var(--gutter), calc((100% - var(--max)) / 2));
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 88%;
+  gap: 12px;
+  padding-inline: var(--hl-offset);
+  scroll-padding-inline: var(--hl-offset);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.highlightTrack::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .highlightTrack {
+    grid-auto-columns: min(84%, calc((100svh - 300px) * 16 / 9));
+    gap: 20px;
+  }
+}
+
+.highlightSlide {
+  scroll-snap-align: start;
+  opacity: 0.45;
+  transition: opacity 300ms ease;
+}
+
+.highlightActive {
+  opacity: 1;
+}
+
+.root .highlightImage {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--awan);
+}
+
+.highlightImage img {
+  object-fit: cover;
+}
+
+.highlightBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  margin-top: 14px;
+}
+
+.highlightProgress {
+  display: flex;
+  flex: 1 1 240px;
+  gap: 6px;
+}
+
+.highlightProgress li {
+  flex: 1;
+}
+
+.root .highlightProgress button {
+  display: block;
+  width: 100%;
+  padding: 12px 0;
+}
+
+.highlightProgress button > span {
+  position: relative;
+  display: block;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--garis);
+  overflow: hidden;
+}
+
+.highlightProgress button > span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--dongker);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.highlightProgress button:hover > span {
+  background: #c4d2df;
+}
+
+.progressDone::after {
+  transform: scaleX(1) !important;
+}
+
+.progressRun::after {
+  animation: isiHighlight 6s linear forwards;
+}
+
+.progressPaused::after {
+  animation-play-state: paused;
+}
+
+@keyframes isiHighlight {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.highlightControls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.highlightCount {
+  min-width: 3.75rem;
+  margin-right: 4px;
+  color: var(--redup);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  padding: 32px 0 56px;
+  background: linear-gradient(180deg, #fff 0%, var(--awan) 100%);
+  overflow: hidden;
+}
+
+.heroGrid {
+  display: grid;
+  gap: 8px;
+  align-items: center;
+}
+
+@media (min-width: 992px) {
+  .hero {
+    padding: 40px 0 72px;
+  }
+
+  .heroGrid {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr);
+    gap: 24px;
+  }
+}
+
+.liveLine {
+  color: var(--redup);
+  font-size: 0.875rem;
+}
+
+.liveLine a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.liveLine a:hover strong {
+  color: var(--langit-tua);
+}
+
+.liveLine strong {
+  color: var(--dongker);
+  font-weight: 600;
+  transition: color 160ms ease;
+}
+
+.liveDot {
+  position: relative;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tally);
+  flex: none;
+}
+
+.liveDot::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 1.5px solid var(--tally);
+  opacity: 0;
+  animation: denyut 2.6s ease-out infinite;
+}
+
+@keyframes denyut {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.5;
+  }
+  70%,
+  100% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+
+/* Sapaan kecil di atas nama perusahaan. Selector .root dipakai agar menang dari aturan
+   Canvas "h1 > span" yang mewarnai span di dalam judul. */
+.heroTitle {
+  margin-top: 0;
+}
+
+.root .heroTitle > .heroGreeting {
+  display: block;
+  color: var(--redup);
+  font-family: var(--font-body), sans-serif;
+  font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.4;
+}
+
+.root .heroTitle > .heroName {
+  display: block;
+  max-width: 16ch;
+  margin-top: 10px;
+  color: var(--dongker);
+  font-size: clamp(2.25rem, 4.1vw, 3.5rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.026em;
+}
+
+.heroLede {
+  margin-top: 24px;
+  max-width: 46ch;
+  color: var(--redup);
+  font-size: 1.125rem;
+  line-height: 1.65;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 28px;
+  margin-top: 36px;
+}
+
+/* Gedung TVKU tanpa langit, besar, di depan dua cincin garis tipis dari logo */
+.heroVisual {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 700 / 520;
+}
+
+@media (min-width: 992px) {
+  .heroVisual {
+    width: calc(100% + var(--gutter));
+  }
+}
+
+.heroRings {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.heroRings ellipse {
+  fill: none;
+  stroke: var(--langit);
+  stroke-width: 1.25;
+  vector-effect: non-scaling-stroke;
+}
+
+.heroRings ellipse + ellipse {
+  stroke: var(--dongker);
+  opacity: 0.35;
+}
+
+.root .heroBuilding {
+  position: absolute;
+  inset: 2% 0 0;
+  -webkit-mask-image:
+    linear-gradient(to bottom, #000 78%, transparent 100%),
+    linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, #000 78%, transparent 100%),
+    linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
+  mask-composite: intersect;
+}
+
+.heroBuilding img {
+  object-fit: contain;
+  object-position: center bottom;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 20px;
+  margin-top: 16px;
+  padding: 24px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--garis), 0 24px 48px -32px rgba(15, 42, 74, 0.35);
+}
+
+@media (min-width: 992px) {
+  .facts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 32px;
+    padding: 28px 36px;
+  }
+}
+
+.facts div {
+  display: flex;
+  flex-direction: column;
+}
+
+.facts dd {
+  order: -1;
+  color: var(--dongker);
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+@media (min-width: 992px) {
+  .facts dd {
+    font-size: 1.5rem;
+  }
+}
+
+.facts dt {
+  margin-top: 4px;
+  font-weight: 400;
+  color: var(--redup);
+  font-size: 0.9375rem;
+}
+
+/* ---------- Siaran hari ini ---------- */
+
+.siaranGrid {
+  display: grid;
+  gap: 40px;
+}
+
+@media (min-width: 992px) {
+  .siaranGrid {
+    grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+    gap: 56px;
+    align-items: start;
+  }
+}
+
+.player {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--dongker);
+}
+
+.player video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #000;
+}
+
+.poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  text-align: left;
+  color: #fff;
+}
+
+/* Latar poster player: gradasi biru TVKU, cincin logo samar, logo putih di pojok */
+.root .poster {
+  background:
+    radial-gradient(120% 90% at 85% 10%, rgba(27, 145, 206, 0.55) 0%, transparent 60%),
+    linear-gradient(135deg, #0f2a4a 0%, #123a66 55%, #1b5f97 100%);
+}
+
+.posterRings {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.posterRings ellipse {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.14);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.root .posterLogo {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+  width: 84px;
+  height: auto;
+  opacity: 0.9;
+}
+
+@media (max-width: 575.98px) {
+  .root .posterLogo {
+    top: 12px;
+    right: 14px;
+    width: 56px;
+  }
+}
+
+.playButton {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--dongker);
+  transition: transform 160ms ease;
+}
+
+.poster:hover .playButton {
+  transform: scale(1.05);
+}
+
+.playButton svg {
+  width: 28px;
+  height: 28px;
+  margin-left: 4px;
+}
+
+.posterTag {
+  position: absolute;
+  left: 20px;
+  bottom: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px 5px 12px;
+  border-radius: 999px;
+  background: var(--tally);
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.posterTag .liveDot {
+  background: #fff;
+}
+
+.posterTag .liveDot::after {
+  border-color: #fff;
+}
+
+.playerError {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 12px 16px;
+  background: rgba(15, 42, 74, 0.94);
+  color: #fff;
+  font-size: 0.9375rem;
+}
+
+.playerError a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.playerFoot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin-top: 14px;
+  color: var(--redup);
+  font-size: 0.9375rem;
+}
+
+@media (max-width: 575.98px) {
+  .playButton {
+    width: 58px;
+    height: 58px;
+  }
+
+  .playButton svg {
+    width: 22px;
+    height: 22px;
+    margin-left: 3px;
+  }
+
+  .posterTag {
+    left: 12px;
+    bottom: 12px;
+    font-size: 0.75rem;
+    padding: 3px 10px;
+  }
+}
+
+/* Jadwal */
+
+.jadwalHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-bottom: 14px;
+}
+
+.jadwalTitle {
+  font-size: 1.3125rem;
+}
+
+.jadwalDate {
+  color: var(--redup);
+  font-size: 0.875rem;
+}
+
+.nowCard {
+  padding: 20px 22px;
+  border-radius: var(--radius);
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--garis);
+}
+
+.nowLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--tally);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.nowName {
+  margin-top: 8px;
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.625rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--dongker);
+  overflow-wrap: anywhere;
+}
+
+.nowMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  margin-top: 6px;
+  color: var(--redup);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress {
+  margin-top: 16px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--garis);
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--tally);
+}
+
+.jadwalList {
+  margin-top: 8px;
+}
+
+.jadwalItem {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--garis);
+}
+
+.jadwalItem time {
+  color: var(--redup);
+  font-variant-numeric: tabular-nums;
+}
+
+.jadwalItem span {
+  color: var(--dongker);
+  font-weight: 600;
+}
+
+.jadwalPast {
+  opacity: 0.45;
+}
+
+.jadwalCurrent {
+  background: var(--awan);
+  border-radius: 6px;
+  border-bottom-color: transparent;
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+.jadwalCurrent time {
+  color: var(--tally);
+  font-weight: 600;
+}
+
+.jadwalToggle {
+  margin-top: 18px;
+  color: var(--dongker);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--langit);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+
+.jadwalToggle:hover {
+  color: var(--langit-tua);
+}
+
+.jadwalEmpty {
+  padding: 20px 22px;
+  border-radius: var(--radius);
+  background: var(--awan);
+  color: var(--redup);
+}
+
+/* ---------- Berita ---------- */
+
+.newsGrid {
+  display: grid;
+  gap: 40px;
+}
+
+@media (min-width: 992px) {
+  .newsGrid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 56px;
+  }
+}
+
+.media {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--awan);
+}
+
+.media img {
+  object-fit: cover;
+}
+
+.lead a:hover .leadTitle,
+.newsItem a:hover .newsTitle {
+  color: var(--langit-tua);
+}
+
+.leadTitle {
+  margin-top: 22px;
+  font-size: 1.75rem;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  transition: color 160ms ease;
+}
+
+@media (min-width: 992px) {
+  .leadTitle {
+    font-size: 2.125rem;
+  }
+}
+
+.excerpt {
+  margin-top: 12px;
+  max-width: 62ch;
+  color: var(--redup);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-top: 12px;
+  color: var(--redup);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.metaCategory {
+  color: var(--langit-tua);
+  font-weight: 600;
+}
+
+.newsList {
+  display: flex;
+  flex-direction: column;
+}
+
+.newsItem + .newsItem {
+  border-top: 1px solid var(--garis);
+}
+
+.newsItem a {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 18px;
+  padding: 18px 0;
+}
+
+.newsItem:first-child a {
+  padding-top: 0;
+}
+
+.newsItem .media {
+  border-radius: 8px;
+}
+
+@media (min-width: 576px) {
+  .newsItem a {
+    grid-template-columns: 160px minmax(0, 1fr);
+  }
+}
+
+.newsTitle {
+  font-family: var(--font-body), sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  transition: color 160ms ease;
+}
+
+.newsItem .meta {
+  margin-top: 6px;
+  font-size: 0.8125rem;
+}
+
+/* ---------- Baris geser (program & sorotan) ---------- */
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.controlButton {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--garis);
+  background: #fff;
+  color: var(--dongker);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  transition: box-shadow 160ms ease;
+}
+
+.controlButton:hover {
+  box-shadow: inset 0 0 0 1px var(--dongker);
+}
+
+.controlButton svg {
+  width: 18px;
+  height: 18px;
+}
+
+.rowTrack {
+  display: grid;
+  grid-auto-flow: column;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  padding-bottom: 4px;
+}
+
+.rowTrack::-webkit-scrollbar {
+  display: none;
+}
+
+.rowTrack > * {
+  scroll-snap-align: start;
+}
+
+.bannerTrack {
+  grid-auto-columns: 86%;
+}
+
+.posterTrack {
+  grid-auto-columns: 62%;
+}
+
+@media (min-width: 576px) {
+  .posterTrack {
+    grid-auto-columns: calc((100% - 32px) / 3);
+  }
+}
+
+@media (min-width: 768px) {
+  .bannerTrack {
+    grid-auto-columns: calc((100% - 16px) / 2);
+  }
+}
+
+@media (min-width: 992px) {
+  .rowTrack {
+    gap: 24px;
+  }
+
+  .bannerTrack {
+    grid-auto-columns: calc((100% - 24px) / 2);
+  }
+
+  .posterTrack {
+    grid-auto-columns: calc((100% - 96px) / 5);
+  }
+}
+
+.root .banner {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--awan);
+}
+
+.banner img {
+  object-fit: cover;
+}
+
+.root .programPoster {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1000 / 1594;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #fff;
+}
+
+.programPoster img {
+  object-fit: cover;
+  transition: transform 300ms ease;
+}
+
+.programPoster:hover img {
+  transform: scale(1.02);
+}
+
+.programName {
+  margin-top: 12px;
+  color: var(--dongker);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.programTime {
+  margin-top: 2px;
+  color: var(--redup);
+  font-size: 0.875rem;
+}
+
+/* ---------- Penghargaan ---------- */
+
+.awardsGrid {
+  display: grid;
+  gap: 32px;
+}
+
+@media (min-width: 992px) {
+  .awardsGrid {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    gap: 80px;
+    align-items: start;
+  }
+}
+
+.root .awardPoster {
+  position: relative;
+  display: block;
+  width: min(240px, 60%);
+  aspect-ratio: 1000 / 1594;
+  margin-top: 36px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+.awardPoster img {
+  object-fit: cover;
+}
+
+.awardList li {
+  padding: 22px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.awardList li:last-child {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.awardTitle {
+  color: #fff;
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.1875rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.awardYears {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-top: 8px;
+  color: var(--emas);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Tentang ---------- */
+
+.aboutGrid {
+  display: grid;
+  gap: 48px;
+}
+
+@media (min-width: 992px) {
+  .aboutGrid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 88px;
+    align-items: start;
+  }
+}
+
+.aboutText {
+  margin-top: 24px;
+  max-width: 64ch;
+  font-size: 1.0625rem;
+  line-height: 1.8;
+}
+
+.motto figcaption,
+.visiMisi dt {
+  color: var(--langit-tua);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.motto blockquote {
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  color: var(--dongker);
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(2.125rem, 3.6vw, 3rem);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+
+.visiMisi {
+  margin-top: 36px;
+}
+
+.visiMisi div {
+  padding: 18px 0;
+  border-top: 1px solid var(--garis);
+}
+
+.visiMisi dd {
+  margin-top: 6px;
+  color: var(--dongker);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+/* ---------- Kantor dan studio ---------- */
+
+.kantor {
+  margin-top: 96px;
+}
+
+.kantorGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 16px;
+}
+
+@media (min-width: 992px) {
+  .kantorGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 36px 24px;
+  }
+}
+
+.root .kantorPhoto {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #fff;
+}
+
+.kantorPhoto img {
+  object-fit: cover;
+}
+
+.kantorItem figcaption {
+  margin-top: 12px;
+  color: var(--dongker);
+  font-weight: 600;
+}
+
+/* ---------- Beriklan & kerja sama ---------- */
+
+.adGrid {
+  display: grid;
+  gap: 56px;
+}
+
+@media (min-width: 992px) {
+  .adGrid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 88px;
+  }
+}
+
+.actions {
+  margin-top: 36px;
+}
+
+.action {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 22px 0;
+  border-top: 1px solid var(--garis);
+}
+
+.action:last-child {
+  border-bottom: 1px solid var(--garis);
+}
+
+.action:hover .actionTitle {
+  color: var(--langit-tua);
+}
+
+.actionTitle {
+  display: block;
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--dongker);
+  transition: color 160ms ease;
+}
+
+.actionDesc {
+  display: block;
+  margin-top: 2px;
+  color: var(--redup);
+  font-size: 0.9375rem;
+}
+
+.actionIcon {
+  width: 20px;
+  height: 20px;
+  color: var(--langit-tua);
+}
+
+.adAside {
+  display: grid;
+  gap: 44px;
+  align-content: start;
+}
+
+.subHeading {
+  font-size: 1.1875rem;
+}
+
+.coverage {
+  margin-top: 10px;
+  color: var(--redup);
+  font-size: 0.9375rem;
+  line-height: 1.75;
+}
+
+.digitalStats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 24px;
+  margin-top: 14px;
+}
+
+.digitalStats div {
+  display: flex;
+  flex-direction: column;
+}
+
+.digitalStats dd {
+  order: -1;
+  color: var(--dongker);
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.digitalStats dt {
+  color: var(--redup);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.services {
+  margin-top: 12px;
+}
+
+.services div {
+  padding: 14px 0;
+  border-top: 1px solid var(--garis);
+}
+
+.services dt {
+  font-weight: 600;
+  color: var(--dongker);
+}
+
+.services dd {
+  margin-top: 2px;
+  color: var(--redup);
+  font-size: 0.9375rem;
+}
+
+/* Kisi logo mitra: garis tipis membagi sel, logo berwarna asli di atas putih */
+.mitra {
+  margin-top: 80px;
+}
+
+.mitraLede {
+  margin-top: 8px;
+  color: var(--redup);
+  font-size: 0.9375rem;
+}
+
+.mitraGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 24px;
+  border-top: 1px solid var(--garis);
+  border-left: 1px solid var(--garis);
+}
+
+@media (min-width: 576px) {
+  .mitraGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 768px) {
+  .mitraGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1200px) {
+  .mitraGrid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.mitraGrid > li {
+  border-right: 1px solid var(--garis);
+  border-bottom: 1px solid var(--garis);
+}
+
+.mitraItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  height: 100%;
+  padding: 28px 16px 22px;
+  text-align: center;
+}
+
+.mitraLogo {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 120px;
+  height: 76px;
+}
+
+.mitraLogo img {
+  object-fit: contain;
+  transition: transform 220ms ease;
+}
+
+.mitraItem:hover .mitraLogo img {
+  transform: scale(1.05);
+}
+
+.mitraName {
+  color: var(--dongker);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* ---------- Gambar yang bisa diperbesar ---------- */
+
+.root .previewTrigger {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  text-align: left;
+}
+
+.previewTrigger img {
+  transition: transform 300ms ease;
+}
+
+.previewTrigger:hover img {
+  transform: scale(1.02);
+}
+
+.root .heroBuilding img,
+.root .heroBuilding:hover img {
+  transform: none;
+}
+
+.previewDialog {
+  width: 100vw;
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgba(8, 20, 36, 0.96);
+  color: #fff;
+}
+
+.previewDialog::backdrop {
+  background: transparent;
+}
+
+.previewDialog[open] {
+  animation: munculPratinjau 180ms ease-out;
+}
+
+@keyframes munculPratinjau {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.previewBody {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 64px 16px 24px;
+}
+
+@media (min-width: 768px) {
+  .previewBody {
+    padding: 72px 96px 32px;
+  }
+}
+
+.previewFigure {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  max-width: 1200px;
+}
+
+.previewImage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.previewImage img {
+  object-fit: contain;
+}
+
+.previewCaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-top: 16px;
+  color: #e6edf5;
+  font-size: 0.9375rem;
+}
+
+.previewMeta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  color: #a9bccf;
+  font-variant-numeric: tabular-nums;
+}
+
+.previewMeta a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.previewMeta svg {
+  width: 16px;
+  height: 16px;
+}
+
+.root .previewClose,
+.root .previewNav {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  transition: background-color 160ms ease;
+}
+
+.root .previewClose:hover,
+.root .previewNav:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.previewClose svg,
+.previewNav svg {
+  width: 24px;
+  height: 24px;
+}
+
+.root .previewClose {
+  top: 12px;
+  right: 12px;
+}
+
+.root .previewNav {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.root .previewPrev {
+  left: 12px;
+}
+
+.root .previewNext {
+  right: 12px;
+}
+
+@media (min-width: 768px) {
+  .root .previewClose {
+    top: 16px;
+    right: 24px;
+  }
+
+  .root .previewPrev {
+    left: 24px;
+  }
+
+  .root .previewNext {
+    right: 24px;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .previewBody {
+    padding-bottom: 76px;
+  }
+
+  .root .previewNav {
+    top: auto;
+    bottom: 14px;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root *,
+  .root *::before,
+  .root *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Kurangi gerakan: slider mulai dalam keadaan jeda (diatur di komponen), tapi tetap boleh
+   diputar bila pengguna menekan tombol putar, jadi animasi progres tidak dimatikan. */
+@media (prefers-reduced-motion: reduce) {
+  .root .progressRun::after {
+    animation: isiHighlight 6s linear forwards !important;
+  }
+
+  .root .progressPaused::after {
+    animation-play-state: paused !important;
+  }
+}

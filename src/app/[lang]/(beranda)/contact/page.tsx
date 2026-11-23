@@ -93,9 +93,9 @@ export default function ContactPage() {
                     <h3>
                       Contact Person
                       <span className="subtitle">
-                        Bagus - +62 812-2811-5941
+                        Bertha - +62 882-3285-3831
                         <br />
-                        Fitri - +62 812-2724-1195
+                        Andita - +62 811-2700-209
                       </span>
                     </h3>
                   </div>

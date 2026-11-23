@@ -1,132 +1,193 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import apiClient from "../utils/apiClient";
-import { recentPostFooter, kategori } from "../types";
-import Image from "next/image";
-import { htmlToText } from "html-to-text";
+import { usePathname } from "next/navigation";
+import { Instagram, Mail, MapPin, MessageCircle, Phone, Youtube } from "lucide-react";
+import apiClient from "@/app/utils/apiClient";
+import { fontVariables } from "@/app/fonts";
+import { jatengNewsUrl } from "@/app/utils/jatengNews";
+import styles from "@/app/components/footer.module.css";
+
+type socialPlatform = "youtube" | "instagram" | "tiktok";
+
+interface socialLink {
+  platform: socialPlatform;
+  url: string;
+}
+
+const urutanSosial: socialPlatform[] = ["youtube", "instagram", "tiktok"];
+
+// Akun resmi dari Company Profile TVKU 2025; dipakai bila API tautan sosial belum tersedia.
+const sosialBawaan: socialLink[] = [
+  { platform: "youtube", url: "https://www.youtube.com/@tvkuch49udinus" },
+  { platform: "instagram", url: "https://www.instagram.com/tvku_smg" },
+  { platform: "tiktok", url: "https://www.tiktok.com/@tvku_smg" },
+];
+
+const teks = {
+  id: {
+    tagline: "Co-creation TV dari Semarang: televisi lokal yang berdampak dan memberdayakan, sejak 2003.",
+    perusahaan: "PT Televisi Kampus Universitas Dian Nuswantoro",
+    jelajahi: "Jelajahi",
+    layanan: "Layanan",
+    kontak: "Kontak",
+    beranda: "Beranda",
+    berita: "Berita",
+    program: "Program",
+    seputarUdinus: "Seputar Udinus",
+    live: "Live streaming",
+    hubungi: "Hubungi kami",
+    dmad: "Digital marketing",
+    sales: "Iklan dan sales",
+    hakCipta: (t: number) => `© ${t} TVKU Semarang. Hak cipta dilindungi.`,
+    alamat: "Gedung E lantai 2, Universitas Dian Nuswantoro, Jl. Nakula I No. 5-11, Semarang 50131",
+    wa: "WhatsApp",
+  },
+  en: {
+    tagline: "Co-creation TV from Semarang: local television that makes an impact and empowers, since 2003.",
+    perusahaan: "PT Televisi Kampus Universitas Dian Nuswantoro",
+    jelajahi: "Explore",
+    layanan: "Services",
+    kontak: "Contact",
+    beranda: "Home",
+    berita: "News",
+    program: "Programs",
+    seputarUdinus: "Around Udinus",
+    live: "Live streaming",
+    hubungi: "Contact us",
+    dmad: "Digital marketing",
+    sales: "Advertising and sales",
+    hakCipta: (t: number) => `© ${t} TVKU Semarang. All rights reserved.`,
+    alamat: "Building E, 2nd floor, Universitas Dian Nuswantoro, Jl. Nakula I No. 5-11, Semarang 50131",
+    wa: "WhatsApp",
+  },
+};
+
+const namaPlatform: Record<socialPlatform, string> = {
+  youtube: "YouTube",
+  instagram: "Instagram",
+  tiktok: "TikTok",
+};
+
+function IkonSosial({ platform }: { platform: socialPlatform }) {
+  if (platform === "youtube") return <Youtube aria-hidden="true" />;
+  if (platform === "instagram") return <Instagram aria-hidden="true" />;
+  // lucide-react tidak punya ikon TikTok; pakai logo sederhana.
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M16.6 5.82A4.28 4.28 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.27 0 .53.04.78.12V9.75a5.7 5.7 0 1 0 4.92 5.65V9.01a7.3 7.3 0 0 0 4.3 1.38V7.3a4.27 4.27 0 0 1-3.2-1.48Z" />
+    </svg>
+  );
+}
 
 function Footer() {
-  const [cleanDeskripsi, setCleanDeskripsi] = useState<recentPostFooter[]>([]);
-  const [kategoriList, setKategoriList] = useState<kategori[]>([]);
-  const [showAllTags, setShowAllTags] = useState(false);
+  const pathname = usePathname() || "/";
+  const lang = pathname.startsWith("/en") ? "en" : "id";
+  const t = teks[lang];
+  const langPrefix = lang === "id" ? "" : "/en";
+  const dmadUrl = process.env.NEXT_PUBLIC_DMAD_URL || "https://dmadev.tvku.tv/";
+  const marketingUrl = process.env.NEXT_PUBLIC_MARKETING_URL || "https://marketingdev.tvku.tv/";
+  const [sosial, setSosial] = useState<socialLink[]>(sosialBawaan);
 
+  // Tautan media sosial dikelola dari API; kalau API belum tersedia, pakai akun resmi bawaan.
   useEffect(() => {
-    const getBerita = async () => {
+    const ambilSosial = async () => {
       try {
-        const res = await apiClient.get(`/berita-public`);
-        const data: recentPostFooter[] = res.data.data;
-
-        const cleaned = data.map((item: recentPostFooter) => ({
-          ...item,
-          deskripsi: htmlToText(item.deskripsi, { wordwrap: false }),
-        }));
-
-        setCleanDeskripsi(cleaned);
-      } catch (error) {
-        console.error("Error fetching berita:", error);
+        const res = await apiClient.get("/social-media-links");
+        const data = res.data?.data;
+        if (Array.isArray(data) && data.length > 0) setSosial(data);
+      } catch (err) {
+        console.error("Gagal memuat tautan media sosial:", err);
       }
     };
-
-    const getKategori = async () => {
-      try {
-        const res = await apiClient.get(`/kategori`);
-        const data: kategori[] = res.data.data;
-        setKategoriList(data);
-      } catch (error) {
-        console.error("Error fetching kategori:", error);
-      }
-    };
-
-    getBerita();
-    getKategori();
+    ambilSosial();
   }, []);
 
-  return (
-    <footer id="footer" className="dark">
+  const tautanSosial = urutanSosial
+    .map((p) => sosial.find((s) => s.platform === p))
+    .filter((s): s is socialLink => Boolean(s?.url));
 
-      {/* Copyright */}
-      <div id="copyrights">
-        <div className="container">
-          <div className="row justify-content-between col-mb-30">
-            <div className="col-12 col-lg-auto text-center text-lg-start order-last order-lg-first">
-              <div className="container">
-                <div className="row">
-                  <div className="col-lg-6">
-                    <img
-                      style={{ width: 400 }}
-                      src="/images/udinus_unggul.jpeg"
-                      alt="Image"
-                      className="mb-4"
-                    />
-                    <br />
-                  </div>
-                  <div className="col-lg-6">
-                    <img
-                      src="/images/jatengnews.png"
-                      alt="Image"
-                      className="mb-4"
-                    />
-                    <br />
-                  </div>
-                </div>
-              </div>
-              Copyrights © 2022 All Rights Reserved by TVKU
-            </div>
-            <div className="col-12 col-lg-auto text-center text-lg-end">
-              <a
-                href="#"
-                className="social-icon inline-block si-small si-borderless mb-0 si-facebook"
-              >
-                <i className="icon-facebook" />
-                <i className="icon-facebook" />
-              </a>
-              <a
-                href="#"
-                className="social-icon inline-block si-small si-borderless mb-0 si-instagram"
-              >
-                <i className="icon-instagram" />
-                <i className="icon-instagram" />
-              </a>
-              <a
-                href="#"
-                className="social-icon inline-block si-small si-borderless mb-0 si-youtube"
-              >
-                <i className="icon-youtube" />
-                <i className="icon-youtube" />
-              </a>
-              {/* <a href="#" class="social-icon inline-block si-small si-borderless mb-0 si-twitter">
-      <i class="icon-twitter"></i>
-      <i class="icon-twitter"></i>
-    </a> */}
-              {/* <a href="#" class="social-icon inline-block si-small si-borderless mb-0 si-gplus">
-      <i class="icon-gplus"></i>
-      <i class="icon-gplus"></i>
-    </a> */}
-              {/* <a href="#" class="social-icon inline-block si-small si-borderless mb-0 si-pinterest">
-      <i class="icon-pinterest"></i>
-      <i class="icon-pinterest"></i>
-    </a> */}
-              {/* <a href="#" class="social-icon inline-block si-small si-borderless mb-0 si-vimeo">
-      <i class="icon-vimeo"></i>
-      <i class="icon-vimeo"></i>
-    </a> */}
-              {/* <a href="#" class="social-icon inline-block si-small si-borderless mb-0 si-github">
-      <i class="icon-github"></i>
-      <i class="icon-github"></i>
-    </a> */}
-              {/* <a href="#" class="social-icon inline-block si-small si-borderless mb-0 si-yahoo">
-      <i class="icon-yahoo"></i>
-      <i class="icon-yahoo"></i>
-    </a> */}
-              {/* <a href="#" class="social-icon inline-block si-small si-borderless mb-0 si-linkedin">
-      <i class="icon-linkedin"></i>
-      <i class="icon-linkedin"></i>
-    </a> */}
-            </div>
+  return (
+    <footer className={`${fontVariables} ${styles.footer}`}>
+      <div className={styles.wrap}>
+        <div className={styles.grid}>
+          <div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className={styles.logo} src="/images/tvkuwhite2x.png" alt="TVKU" width={250} height={200} />
+            <p className={styles.tagline}>{t.tagline}</p>
+            {tautanSosial.length > 0 && (
+              <ul className={styles.social}>
+                {tautanSosial.map((s) => (
+                  <li key={s.platform}>
+                    <a
+                      href={s.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`TVKU di ${namaPlatform[s.platform]}`}
+                    >
+                      <IkonSosial platform={s.platform} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <nav aria-label={t.jelajahi}>
+            <h2 className={styles.colTitle}>{t.jelajahi}</h2>
+            <ul className={styles.links}>
+              <li><a href={`${langPrefix}/`}>{t.beranda}</a></li>
+              <li><a href={jatengNewsUrl}>{t.berita}</a></li>
+              <li><a href={`${langPrefix}/program`}>{t.program}</a></li>
+              <li><a href={`${langPrefix}/seputarudinus`}>{t.seputarUdinus}</a></li>
+              <li><a href={`${langPrefix}/livestream`}>{t.live}</a></li>
+            </ul>
+          </nav>
+
+          <nav aria-label={t.layanan}>
+            <h2 className={styles.colTitle}>{t.layanan}</h2>
+            <ul className={styles.links}>
+              <li><a href={marketingUrl} target="_blank" rel="noopener noreferrer">{t.sales}</a></li>
+              <li><a href={dmadUrl} target="_blank" rel="noopener noreferrer">{t.dmad}</a></li>
+              <li><a href={`${langPrefix}/contact`}>{t.hubungi}</a></li>
+            </ul>
+          </nav>
+
+          <div>
+            <h2 className={styles.colTitle}>{t.kontak}</h2>
+            <ul className={styles.contact}>
+              <li>
+                <MapPin aria-hidden="true" />
+                <address>{t.alamat}</address>
+              </li>
+              <li>
+                <Phone aria-hidden="true" />
+                <a href="tel:+62243520334">024-3520334</a>
+              </li>
+              <li>
+                <MessageCircle aria-hidden="true" />
+                <span>
+                  {t.wa}
+                  <br />
+                  Bertha:{" "}
+                  <a href="https://wa.me/6288232853831" target="_blank" rel="noopener noreferrer">+62 882-3285-3831</a>
+                  <br />
+                  Andita:{" "}
+                  <a href="https://wa.me/628112700209" target="_blank" rel="noopener noreferrer">+62 811-2700-209</a>
+                </span>
+              </li>
+              <li>
+                <Mail aria-hidden="true" />
+                <a href="mailto:tvku.semarang@tvku.tv">tvku.semarang@tvku.tv</a>
+              </li>
+            </ul>
           </div>
         </div>
 
+        <div className={styles.bottom}>
+          <p>{t.hakCipta(new Date().getFullYear())}</p>
+          <p>{t.perusahaan}</p>
+        </div>
       </div>
     </footer>
   );

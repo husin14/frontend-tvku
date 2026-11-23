@@ -1,7 +1,17 @@
 import type { NextConfig } from "next";
 
+// Portal berita internal sudah dipindah ke Jateng News; link lama /berita diarahkan ke sana.
+const jatengNews = (process.env.NEXT_PUBLIC_JATENGNEWS_URL || 'https://jateng.news').replace(/\/+$/, '');
+
 const nextConfig: NextConfig = {
   output: 'standalone',
+  async redirects() {
+    return [
+      { source: '/:lang(en|id)?/berita/show/:slug', destination: `${jatengNews}/show/:slug`, permanent: true },
+      { source: '/:lang(en|id)?/berita/:path*', destination: `${jatengNews}/`, permanent: true },
+      { source: '/:lang(en|id)?/berita', destination: `${jatengNews}/`, permanent: true },
+    ];
+  },
   // eslint: {
   //   ignoreDuringBuilds: true,
   // },
