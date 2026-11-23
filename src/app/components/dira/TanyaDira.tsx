@@ -5,6 +5,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Send, X } from "lucide-react";
 import { fontVariables } from "@/app/fonts";
+import { eventBukaDira } from "@/app/utils/dira/bukaDira";
 import styles from "@/app/components/dira/tanyaDira.module.css";
 
 interface pesanChat {
@@ -52,8 +53,31 @@ const teks = {
   },
 };
 
-/** Tampilkan teks jawaban: paragraf, daftar berpoin, **tebal**, dan tautan yang bisa diklik. */
-function TeksJawaban({ isi }: { isi: string }) {
+// Kartu QR pendaftaran UDINUS lewat mitra TVKU (kode M01736). Dira menulis penanda ini
+// di baris tersendiri saat ditanya cara mendaftar kuliah di UDINUS.
+const penandaQrUdinus = "[[QR_DAFTAR_UDINUS]]";
+const urlDaftarUdinus =
+  "https://daftar.dinus.ac.id/M01736?utm_source=mitra-admisi&utm_medium=kemitraan&utm_content=mitra";
+
+function KartuQrUdinus() {
+  return (
+    <a className={styles.qrCard} href={urlDaftarUdinus} target="_blank" rel="noopener noreferrer">
+      <Image
+        src="/images/dira/qr-daftar-udinus.png"
+        alt="QR code pendaftaran mahasiswa baru UDINUS lewat mitra TVKU, kode M01736"
+        width={394}
+        height={588}
+        unoptimized
+      />
+      <span>Pindai QR atau klik untuk mendaftar</span>
+    </a>
+  );
+}
+
+/** Tampilkan teks jawaban: paragraf, daftar berpoin, **tebal**, tautan, dan kartu QR pendaftaran. */
+function TeksJawaban({ isi: isiMentah }: { isi: string }) {
+  // Saat jawaban masih mengalir, sembunyikan penanda yang baru tertulis sebagian (misal "[[QR_DA").
+  const isi = isiMentah.replace(/\[\[[A-Z_]*\]?$/, "");
   const sebaris = (baris: string, kunci: string) => {
     const bagian = baris.split(/(\*\*[^*]+\*\*|https?:\/\/[^\s)]+)/g).filter(Boolean);
     return bagian.map((b, i) => {
@@ -64,7 +88,7 @@ function TeksJawaban({ isi }: { isi: string }) {
         return (
           <React.Fragment key={`${kunci}-${i}`}>
             <a href={url} target="_blank" rel="noopener noreferrer">
-              {url.replace(/^https?:\/\//, "")}
+              {url.replace(/^https?:\/\//, "").replace(/[?#].*$/, "").replace(/\/$/, "")}
             </a>
             {ekor}
           </React.Fragment>
@@ -88,7 +112,18 @@ function TeksJawaban({ isi }: { isi: string }) {
       daftar = [];
     }
   };
-  isi.split("\n").forEach((baris, k) => {
+  let qrSudahTampil = false;
+  isi.split("\n").forEach((barisAsli, k) => {
+    let baris = barisAsli;
+    if (baris.includes(penandaQrUdinus)) {
+      tutupDaftar(k);
+      if (!qrSudahTampil) {
+        blok.push(<KartuQrUdinus key={`qr-${k}`} />);
+        qrSudahTampil = true;
+      }
+      baris = baris.split(penandaQrUdinus).join("").trim();
+      if (!baris) return;
+    }
     const poin = baris.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)$/);
     if (poin) {
       daftar.push(poin[1]);
@@ -139,6 +174,13 @@ export default function TanyaDira() {
   useEffect(() => {
     if (terbuka) inputRef.current?.focus();
   }, [terbuka]);
+
+  // Tombol lain di halaman (mis. halaman Kontak) bisa membuka Dira lewat event ini.
+  useEffect(() => {
+    const buka = () => setTerbuka(true);
+    window.addEventListener(eventBukaDira, buka);
+    return () => window.removeEventListener(eventBukaDira, buka);
+  }, []);
 
   const tutup = useCallback(() => {
     setTerbuka(false);

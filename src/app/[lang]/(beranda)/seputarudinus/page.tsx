@@ -1,260 +1,135 @@
-"use client";
-
-import React, { useState, useEffect, useRef, useCallback } from "react";
-import apiClient from "@/app/utils/apiClient";
-import Image from "next/image";
+import React from "react";
+import type { Metadata } from "next";
+import type { Locale } from "@/app/dictionaries";
+import { ambilDenganCache as ambil } from "@/app/utils/apiCache";
 import { SeputarUdinusSlide } from "@/app/types";
+import { fontVariables } from "@/app/fonts";
+import { paragrafDeskripsi } from "@/app/utils/seputarUdinus";
+import { ScrollRow } from "@/app/components/beranda/ScrollRow";
+import { KepalaHalaman } from "@/app/components/halaman/KepalaHalaman";
+import { VideoCard } from "@/app/components/seputar/VideoCard";
+import { getSeputarCopy } from "@/app/components/seputar/seputarCopy";
+import beranda from "@/app/components/beranda/beranda.module.css";
+import styles from "@/app/components/seputar/seputar.module.css";
 
-interface CombinedSeputarDinus {
+export const revalidate = 60;
+
+type PageProps = { params: Promise<{ lang: Locale }> };
+
+interface kategoriSeputar {
   id: number;
   judul: string;
+  urutan?: number;
   sliders: SeputarUdinusSlide[];
 }
 
-async function getSeputarDinusDataWithAxios() {
-  try {
-    const res = await apiClient.get(`/seputar-dinus-combined`);
-    return res.data.data as CombinedSeputarDinus[];
-  } catch (error) {
-    console.error("Error fetching data:", error);
-    return [];
-  }
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { lang } = await params;
+  const copy = getSeputarCopy(lang);
+  return { title: `${copy.metaTitle} | TVKU Semarang`, description: copy.metaDescription };
 }
 
-interface SliderRowProps {
-  item: CombinedSeputarDinus;
-}
+export default async function SeputarUdinusPage({ params }: PageProps) {
+  const { lang } = await params;
+  const copy = getSeputarCopy(lang);
+  const langPrefix = lang === "id" ? "" : `/${lang}`;
+  const base = `${langPrefix}/seputarudinus`;
 
-function SliderRow({ item }: SliderRowProps) {
-  const [scrollX, setScrollX] = useState(0);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const touchStartRef = useRef<number>(0);
-  const touchScrollRef = useRef<number>(0);
-  const isDraggingRef = useRef(false);
+  const res = await ambil<{ data?: kategoriSeputar[] }>(`/seputar-dinus-combined`, "seputar udinus");
+  const kategori = (res?.data ?? [])
+    .filter((k) => k.sliders?.length > 0)
+    .sort((a, b) => (a.urutan ?? a.id) - (b.urutan ?? b.id));
 
-  const relatedSlides = item.sliders.slice(0, 7);
-
-  const getScrollStep = useCallback(() => {
-    if (!trackRef.current) return 320;
-    const firstItem = trackRef.current.querySelector(".myslick-item") as HTMLElement;
-    if (!firstItem) return 320;
-    return firstItem.offsetWidth + 10; // item width + gap
-  }, []);
-
-  const getMaxScroll = useCallback(() => {
-    if (!trackRef.current || !containerRef.current) return 0;
-    const trackWidth = trackRef.current.scrollWidth;
-    const containerWidth = containerRef.current.offsetWidth;
-    return Math.max(0, trackWidth - containerWidth);
-  }, []);
-
-  const handlePrev = useCallback(() => {
-    const step = getScrollStep();
-    setScrollX((prev) => Math.max(prev - step, 0));
-  }, [getScrollStep]);
-
-  const handleNext = useCallback(() => {
-    const step = getScrollStep();
-    const maxScroll = getMaxScroll();
-    setScrollX((prev) => Math.min(prev + step, maxScroll));
-  }, [getScrollStep, getMaxScroll]);
-
-  const handleTouchStart = useCallback((e: React.TouchEvent) => {
-    touchStartRef.current = e.touches[0].clientX;
-    touchScrollRef.current = scrollX;
-    isDraggingRef.current = true;
-  }, [scrollX]);
-
-  const handleTouchMove = useCallback((e: React.TouchEvent) => {
-    if (!isDraggingRef.current) return;
-    const diff = touchStartRef.current - e.touches[0].clientX;
-    const maxScroll = getMaxScroll();
-    const newX = Math.max(0, Math.min(touchScrollRef.current + diff, maxScroll));
-    setScrollX(newX);
-  }, [getMaxScroll]);
-
-  const handleTouchEnd = useCallback(() => {
-    isDraggingRef.current = false;
-  }, []);
-
-  if (relatedSlides.length === 0) return null;
+  // Kategori pertama (Kabar Udinus) tampil seperti headline; sisanya baris geser.
+  const [utama, ...lainnya] = kategori;
+  const [videoUtama, ...videoSamping] = utama?.sliders ?? [];
 
   return (
-    <>
-      <div className="row">
-        <div style={{ marginBottom: "10px" }}>
-          <span className="myslick-title">{item.judul}</span>
-          {" | "}
-          <a
-            href={`/seputarudinus/title/${item.id}`}
-            className="agrey"
-          >
-            more..
-          </a>
-        </div>
+    <div className={`${fontVariables} ${beranda.root} ${styles.page}`}>
+      <KepalaHalaman
+        judul={copy.judul}
+        lede={copy.lede}
+        remah={[{ label: copy.beranda, href: `${langPrefix}/` }, { label: copy.judul }]}
+      />
 
-        <div
-          className="slider-container"
-          style={{ position: "relative" }}
-        >
-          <div
-            ref={containerRef}
-            style={{ overflow: "hidden" }}
-            onTouchStart={handleTouchStart}
-            onTouchMove={handleTouchMove}
-            onTouchEnd={handleTouchEnd}
-          >
-            <div
-              ref={trackRef}
-              className="myslick"
-              style={{
-                display: "flex",
-                gap: "10px",
-                transition: isDraggingRef.current ? "none" : "transform 0.3s ease",
-                transform: `translateX(-${scrollX}px)`,
-              }}
-            >
-              {relatedSlides.map((slide, index) => (
-                <a
-                  key={slide.id}
-                  href={`/seputarudinus/content/${slide.id}`}
-                  className="myslick-a text-decoration-none"
-                  style={{ flexShrink: 0 }}
-                >
-                  <div className="myslick-item">
-                    <Image
-                      id={index === 1 ? "imge1" : undefined}
-                      className="myslick-img"
-                      width={300}
-                      height={200}
-                      src={
-                        slide.thumbnail.startsWith("http")
-                          ? slide.thumbnail
-                          : `https://tvku.tv/storage/sptudinus/${slide.thumbnail}`
-                      }
-                      alt={slide.teks}
-                      loading="lazy"
-                    />
-                    <div className="myslick-item-caption">
-                      {slide.teks}
-                    </div>
-                  </div>
+      {!utama ? (
+        <section className={styles.block}>
+          <div className={beranda.wrap}>
+            <p className={styles.empty}>{copy.kosong}</p>
+          </div>
+        </section>
+      ) : (
+        <>
+          <section className={styles.block} aria-labelledby={`kategori-${utama.id}`}>
+            <div className={beranda.wrap}>
+              <div className={styles.blockHead}>
+                <h2 id={`kategori-${utama.id}`} className={styles.blockTitle}>
+                  {utama.judul}
+                </h2>
+                <a className={styles.seeAll} href={`${base}/title/${utama.id}`}>
+                  {copy.lihatSemuaKategori(utama.judul)}
                 </a>
-              ))}
-            </div>
-          </div>
-
-          {relatedSlides.length > 3 && (
-            <>
-              <button
-                type="button"
-                className="slick-prev"
-                style={{ zIndex: 2 }}
-                onClick={handlePrev}
-              >
-                <i className="icon-angle-left"></i>
-              </button>
-              <button
-                type="button"
-                className="slick-next"
-                style={{ zIndex: 2 }}
-                onClick={handleNext}
-              >
-                <i className="icon-angle-right"></i>
-              </button>
-            </>
-          )}
-        </div>
-      </div>
-
-      <div className="myslick-divider my-4 border-bottom"></div>
-    </>
-  );
-}
-
-export default function Page() {
-  const [data, setData] = useState<CombinedSeputarDinus[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        setIsLoading(true);
-        setError(null);
-        const combinedData = await getSeputarDinusDataWithAxios();
-        setData(combinedData);
-      } catch (err) {
-        setError(
-          err instanceof Error
-            ? err.message
-            : "An error occurred while fetching data"
-        );
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchData();
-  }, []);
-
-  if (isLoading) {
-    return (
-      <div className="container">
-        <div className="text-center py-5">
-          <div className="spinner-border" role="status">
-            <span className="visually-hidden">Loading...</span>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="container">
-        <div className="alert alert-danger my-5" role="alert">
-          {error}
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <>
-      <section id="page-title">
-        <div className="container clearfix">
-          <h1>Seputar Udinus</h1>
-          <ol className="breadcrumb">
-            <li className="breadcrumb-item">
-              <a href="/">Home</a>
-            </li>
-            <li className="breadcrumb-item active" aria-current="page">
-              Seputar Udinus
-            </li>
-          </ol>
-        </div>
-      </section>
-
-      <section id="content">
-        <div className="content-wrap">
-          <div className="container">
-            {data.map((item) => {
-              const relatedSlides = item.sliders.slice(0, 7);
-
-              if (relatedSlides.length === 0) return null;
-
-              return (
-                <SliderRow
-                  key={item.id}
-                  item={item}
+              </div>
+              <div className={styles.leadGrid}>
+                <VideoCard
+                  video={videoUtama}
+                  href={`${base}/content/${videoUtama.id}`}
+                  sizes="(min-width: 992px) 640px, 100vw"
+                  besar
+                  ringkasan={paragrafDeskripsi(videoUtama.deskripsi)[0]}
                 />
-              );
-            })}
-          </div>
-        </div>
-      </section>
-    </>
+                <ul className={styles.sideList}>
+                  {videoSamping.slice(0, 4).map((v) => (
+                    <li key={v.id}>
+                      <VideoCard video={v} href={`${base}/content/${v.id}`} sizes="180px" />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          {lainnya.length > 0 && (
+            <section className={`${styles.block} ${beranda.sectionAwan}`}>
+              <div className={`${beranda.wrap} ${styles.rows}`}>
+                {lainnya.map((k) => (
+                  <section key={k.id} aria-labelledby={`kategori-${k.id}`}>
+                    <ScrollRow
+                      lang={lang}
+                      heading={
+                        <h2 id={`kategori-${k.id}`} className={styles.blockTitle}>
+                          {k.judul}
+                        </h2>
+                      }
+                      extra={
+                        <a
+                          className={beranda.controlButton}
+                          href={`${base}/title/${k.id}`}
+                          aria-label={copy.lihatSemuaKategori(k.judul)}
+                        >
+                          {copy.lihatSemua}
+                        </a>
+                      }
+                      trackClassName={styles.videoTrack}
+                      label={k.judul}
+                    >
+                      {k.sliders.map((v) => (
+                        <li key={v.id}>
+                          <VideoCard
+                            video={v}
+                            href={`${base}/content/${v.id}`}
+                            sizes="(min-width: 992px) 280px, (min-width: 576px) 50vw, 78vw"
+                          />
+                        </li>
+                      ))}
+                    </ScrollRow>
+                  </section>
+                ))}
+              </div>
+            </section>
+          )}
+        </>
+      )}
+    </div>
   );
 }

@@ -1,0 +1,406 @@
+/*
+ * Seputar UDINUS — perpustakaan video kampus dengan gaya beranda "Kampus Mengudara".
+ * Elemen yang diingat: video Kabar Udinus terbaru tampil besar seperti headline berita;
+ * kategori lain tenang sebagai baris geser. Selector diawali .page agar menang dari Canvas.
+ */
+
+.page {
+  overflow-x: clip;
+}
+
+.block {
+  padding: 64px 0;
+}
+
+@media (min-width: 992px) {
+  .block {
+    padding: 88px 0;
+  }
+}
+
+.blockHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-bottom: 28px;
+}
+
+.page .blockTitle {
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  letter-spacing: -0.02em;
+}
+
+.page .seeAll {
+  color: var(--dongker);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--langit);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+
+.page .seeAll:hover {
+  color: var(--langit-tua);
+}
+
+/* ---------- Kartu video ---------- */
+
+.page .card {
+  display: flex;
+  flex-direction: column;
+  color: inherit;
+}
+
+.thumb {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--awan);
+}
+
+.thumb img {
+  object-fit: cover;
+  transition: transform 300ms ease;
+}
+
+.card:hover .thumb img {
+  transform: scale(1.02);
+}
+
+.playBadge {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(15, 42, 74, 0.82);
+  color: #fff;
+}
+
+.playBadge svg {
+  width: 14px;
+  height: 14px;
+  margin-left: 2px;
+}
+
+.cardBig .playBadge {
+  left: 20px;
+  bottom: 20px;
+  width: 56px;
+  height: 56px;
+}
+
+.cardBig .playBadge svg {
+  width: 22px;
+  height: 22px;
+  margin-left: 3px;
+}
+
+.cardCategory {
+  margin-top: 16px;
+  color: var(--langit-tua);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.cardTitle {
+  margin-top: 12px;
+  color: var(--dongker);
+  font-weight: 600;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  transition: color 160ms ease;
+}
+
+.cardCategory + .cardTitle {
+  margin-top: 4px;
+}
+
+.card:hover .cardTitle {
+  color: var(--langit-tua);
+}
+
+.cardBig .cardTitle {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(1.5rem, 2.4vw, 2.125rem);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+.cardExcerpt {
+  margin-top: 10px;
+  max-width: 62ch;
+  color: var(--redup);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ---------- Video utama + daftar di sampingnya ---------- */
+
+.leadGrid {
+  display: grid;
+  gap: 36px;
+}
+
+@media (min-width: 992px) {
+  .leadGrid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 48px;
+  }
+}
+
+.sideList li + li {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--garis);
+}
+
+.sideList .card {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (min-width: 576px) {
+  .sideList .card {
+    grid-template-columns: 180px minmax(0, 1fr);
+  }
+}
+
+.sideList .cardTitle {
+  margin-top: 0;
+  font-size: 0.9375rem;
+}
+
+.sideList .thumb {
+  border-radius: 8px;
+}
+
+.sideList .playBadge {
+  left: 8px;
+  bottom: 8px;
+  width: 26px;
+  height: 26px;
+}
+
+.sideList .playBadge svg {
+  width: 11px;
+  height: 11px;
+}
+
+/* ---------- Baris geser per kategori ---------- */
+
+.videoTrack {
+  grid-auto-columns: 78%;
+}
+
+@media (min-width: 576px) {
+  .videoTrack {
+    grid-auto-columns: calc((100% - 16px) / 2);
+  }
+}
+
+@media (min-width: 992px) {
+  .videoTrack {
+    grid-auto-columns: calc((100% - 72px) / 4);
+  }
+}
+
+.rows > section + section {
+  margin-top: 64px;
+}
+
+@media (min-width: 992px) {
+  .rows > section + section {
+    margin-top: 80px;
+  }
+}
+
+/* ---------- Grid halaman kategori ---------- */
+
+.videoGrid {
+  display: grid;
+  gap: 36px 20px;
+}
+
+@media (min-width: 576px) {
+  .videoGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 992px) {
+  .videoGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 44px 24px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .videoGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.empty {
+  padding: 20px 22px;
+  border-radius: var(--radius);
+  background: var(--awan);
+  color: var(--redup);
+}
+
+/* ---------- Halaman video ---------- */
+
+.watch {
+  padding: 32px 0 72px;
+}
+
+@media (min-width: 992px) {
+  .watch {
+    padding: 40px 0 96px;
+  }
+}
+
+.watchGrid {
+  display: grid;
+  gap: 48px;
+  margin-top: 28px;
+}
+
+@media (min-width: 992px) {
+  .watchGrid {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 48px;
+    align-items: start;
+  }
+}
+
+.frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--dongker);
+}
+
+.frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.frameEmpty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  color: #c9d6e4;
+  text-align: center;
+}
+
+.page .watchTitle {
+  margin-top: 24px;
+  font-size: clamp(1.625rem, 3vw, 2.375rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.watchMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  margin-top: 14px;
+}
+
+.page .watchCategory {
+  color: var(--langit-tua);
+  font-weight: 600;
+}
+
+.page .watchCategory:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.page .youtubeLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--dongker);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--langit);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+
+.page .youtubeLink:hover {
+  color: var(--langit-tua);
+}
+
+.youtubeLink svg {
+  width: 16px;
+  height: 16px;
+}
+
+.description {
+  max-width: 68ch;
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--garis);
+  color: var(--grafit);
+  font-size: 1.0625rem;
+  line-height: 1.75;
+}
+
+.description p + p {
+  margin-top: 1em;
+}
+
+.page .asideTitle {
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--dongker);
+  font-size: 1.1875rem;
+}
+
+.asideList {
+  margin-top: 18px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thumb img,
+  .cardTitle {
+    transition: none;
+  }
+}
+
+@media (min-width: 992px) {
+  .asideList .card {
+    grid-template-columns: 128px minmax(0, 1fr);
+    gap: 14px;
+  }
+}
+
+.page .asideMore {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--garis);
+}

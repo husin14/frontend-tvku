@@ -456,6 +456,23 @@
   }
 }
 
+/* HP dan tablet: gedung tampil lebih dulu, selebar layar, lalu sambutan di bawahnya. */
+@media (max-width: 991.98px) {
+  .hero {
+    padding-top: 8px;
+  }
+
+  .heroGrid {
+    gap: 16px;
+  }
+
+  .heroVisual {
+    order: -1;
+    width: calc(100% + var(--gutter) * 2);
+    margin: 0 calc(var(--gutter) * -1);
+  }
+}
+
 .heroRings {
   position: absolute;
   inset: 0;

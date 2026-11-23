@@ -55,6 +55,7 @@ const id = {
   putar: "Putar siaran langsung",
   playerGagal: "Siaran belum bisa diputar di sini.",
   bukaLive: "Buka halaman live streaming",
+  tontonYoutube: "Tonton lewat YouTube TVKU",
   playerNote: "Siaran langsung TVKU dari Semarang.",
 
   // Berita, sorotan, program
@@ -215,6 +216,7 @@ const en: berandaCopy = {
   putar: "Play the live broadcast",
   playerGagal: "The broadcast can't play here yet.",
   bukaLive: "Open the live streaming page",
+  tontonYoutube: "Watch on TVKU's YouTube",
   playerNote: "TVKU live from Semarang.",
 
   berita: "Latest news",

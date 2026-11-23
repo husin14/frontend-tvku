@@ -1,0 +1,133 @@
+/*
+ * Bagian bersama halaman dalam (kepala halaman, nomor halaman). Dipakai di dalam
+ * .root beranda.module.css sehingga token warna dan font tersedia.
+ */
+
+.wrap {
+  width: 100%;
+  max-width: calc(var(--max) + var(--gutter) * 2);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.head {
+  padding: 28px 0 56px;
+  background: linear-gradient(180deg, #fff 0%, var(--awan) 100%);
+  border-bottom: 1px solid var(--garis);
+}
+
+@media (min-width: 992px) {
+  .head {
+    padding: 36px 0 72px;
+  }
+}
+
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  color: var(--redup);
+  font-size: 0.875rem;
+}
+
+.crumbs li + li::before {
+  content: "/";
+  margin-right: 8px;
+  color: var(--redup);
+}
+
+.crumbs a {
+  color: var(--redup);
+  text-decoration: underline;
+  text-decoration-color: var(--garis);
+  text-underline-offset: 4px;
+}
+
+.crumbs a:hover {
+  color: var(--dongker);
+}
+
+.crumbs [aria-current] {
+  color: var(--dongker);
+  font-weight: 600;
+}
+
+.head .headGrid {
+  display: grid;
+  gap: 28px;
+  margin-top: 40px;
+}
+
+@media (min-width: 992px) {
+  .head .headGrid {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 48px;
+    margin-top: 56px;
+  }
+}
+
+.head .title {
+  max-width: 22ch;
+  font-size: clamp(2.25rem, 5vw, 4.25rem);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+}
+
+.head .lede {
+  max-width: 54ch;
+  margin-top: 18px;
+  color: var(--redup);
+  font-size: 1.125rem;
+}
+
+.headActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 28px;
+}
+
+/* ---------- Nomor halaman ---------- */
+
+ol.pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 56px;
+}
+
+.pager a,
+.pager span {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  color: var(--dongker);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.pager a {
+  box-shadow: inset 0 0 0 1px var(--garis);
+  transition: box-shadow 160ms ease;
+}
+
+.pager a:hover {
+  box-shadow: inset 0 0 0 1px var(--dongker);
+}
+
+.pager [aria-current] {
+  background: var(--dongker);
+  color: #fff;
+}
+
+.pager .gap {
+  min-width: 24px;
+  padding: 0;
+  color: var(--redup);
+}
