@@ -140,7 +140,7 @@ function Footer() {
               <li><a href={jatengNewsUrl}>{t.berita}</a></li>
               <li><a href={`${langPrefix}/program`}>{t.program}</a></li>
               <li><a href={`${langPrefix}/seputarudinus`}>{t.seputarUdinus}</a></li>
-              <li><a href={`${langPrefix}/livestream`}>{t.live}</a></li>
+              <li><a href={`${langPrefix}/live`}>{t.live}</a></li>
             </ul>
           </nav>
 

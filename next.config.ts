@@ -10,6 +10,9 @@ const nextConfig: NextConfig = {
       { source: '/:lang(en|id)?/berita/show/:slug', destination: `${jatengNews}/show/:slug`, permanent: true },
       { source: '/:lang(en|id)?/berita/:path*', destination: `${jatengNews}/`, permanent: true },
       { source: '/:lang(en|id)?/berita', destination: `${jatengNews}/`, permanent: true },
+      // Halaman siaran langsung pindah ke /live; link lama /livestream tetap berfungsi.
+      { source: '/livestream', destination: '/live', permanent: true },
+      { source: '/:lang(en|id)/livestream', destination: '/:lang/live', permanent: true },
     ];
   },
   // eslint: {

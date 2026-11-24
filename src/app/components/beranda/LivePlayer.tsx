@@ -13,7 +13,7 @@ import styles from "@/app/components/beranda/beranda.module.css";
 type LivePlayerProps = {
   lang: Locale;
   acara: string | null;
-  /** Dipakai di halaman /livestream: tanpa baris keterangan dan tautan ke halaman itu sendiri. */
+  /** Dipakai di halaman /live: tanpa baris keterangan dan tautan ke halaman itu sendiri. */
   diHalamanLive?: boolean;
   /** Dipanggil saat video mulai atau berhenti diputar (untuk lampu "Mengudara"). */
   onStatusPutar?: (diputar: boolean) => void;
@@ -129,7 +129,7 @@ export const LivePlayer: React.FC<LivePlayerProps> = ({ lang, acara, diHalamanLi
                 {copy.tontonYoutube}
               </a>
             ) : (
-              <a href={`${langPrefix}/livestream`}>{copy.bukaLive}</a>
+              <a href={`${langPrefix}/live`}>{copy.bukaLive}</a>
             )}
           </p>
         )}
@@ -137,7 +137,7 @@ export const LivePlayer: React.FC<LivePlayerProps> = ({ lang, acara, diHalamanLi
       {!diHalamanLive && (
         <div className={styles.playerFoot}>
           <span>{copy.playerNote}</span>
-          <a className={styles.textLink} href={`${langPrefix}/livestream`}>
+          <a className={styles.textLink} href={`${langPrefix}/live`}>
             {copy.bukaLive}
           </a>
         </div>

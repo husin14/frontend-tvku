@@ -103,7 +103,7 @@ export default async function ProgramPage({ params }: PageProps) {
             <a className={`${beranda.button} ${beranda.buttonPrimary}`} href="#jadwal">
               {copy.keJadwal}
             </a>
-            <a className={beranda.textLink} href={`${langPrefix}/livestream`}>
+            <a className={beranda.textLink} href={`${langPrefix}/live`}>
               {copy.tontonLangsung}
             </a>
           </>

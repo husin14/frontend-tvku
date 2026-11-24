@@ -170,7 +170,7 @@ export default function Navbar({
                 <li className="menu-item">
                   <a
                     className="menu-link"
-                    href={`${langPrefix}/livestream`}
+                    href={`${langPrefix}/live`}
                   >
                     <div>Live Streaming</div>
                   </a>
